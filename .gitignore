@@ -1,0 +1,32 @@
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.expo/
+.DS_Store
+.env*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+*.tsbuildinfo
+*-debug.log*
+logs/
+*.log
+.tmp-*
+# Contas de teste geradas localmente (senhas) e configuração local do Supabase CLI
+supabase/.contas-teste.local.md
+supabase/.temp/
+supabase/.branches/
+
+# Projetos nativos gerados por prebuild (fonte: app.config.ts)
+/android
+/ios

@@ -1,0 +1,31 @@
+Copyright (c) 2026 Celio Roberto Cunha Mello Neto. Todos os direitos reservados.
+
+Tatunix Pro — sistema de gestão para estúdios de tatuagem.
+
+Este software, incluindo o código-fonte, a documentação, o design, as marcas
+"Tatunix" e "Tatunix Pro" e demais materiais deste repositório, é de autoria
+e propriedade exclusiva de Celio Roberto Cunha Mello Neto.
+
+Nenhuma licença é concedida. Sem autorização prévia e por escrito do autor,
+é proibido copiar, modificar, distribuir, sublicenciar, vender, hospedar para
+terceiros ou usar este software, no todo ou em parte, para qualquer finalidade,
+comercial ou não.
+
+A disponibilização deste repositório para leitura não transfere nenhum direito
+de uso. Pedidos de autorização: https://github.com/celiorobertomello05
+
+Componentes de terceiros usados pelo projeto (por exemplo, as dependências
+listadas em package.json e pnpm-lock.yaml) continuam sob as licenças dos
+respectivos autores.
+
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIAS DE
+QUALQUER TIPO.
+
+---
+
+Copyright (c) 2026 Celio Roberto Cunha Mello Neto. All rights reserved.
+
+No license is granted. You may not copy, modify, distribute, sublicense, sell,
+host for third parties or use this software, in whole or in part, for any
+purpose without the author's prior written permission. Third-party components
+remain under their own licenses.

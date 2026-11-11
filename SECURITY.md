@@ -1,0 +1,34 @@
+# Segurança
+
+Versão Expo + Supabase do Tatunix Pro. As pendências da auditoria da versão Java (`docs/auditoria-saas.md` no repositório `tatunix-pro`) entram aqui desde o início.
+
+## Controles
+
+| Área | Controle | Onde |
+|---|---|---|
+| Segredos | App só tem `EXPO_PUBLIC_SUPABASE_URL` e a chave publishable/anon. `service_role` só em Edge Functions. `.env` ignorado, `.env.example` versionado | `.gitignore`, `src/config/env.ts` |
+| Sessão | Android: Keystore (`expo-secure-store`). Web: só em memória, **nunca em `localStorage`** (recarregar a página pede login) | `src/lib/secureStorage.ts` |
+| MFA | TOTP obrigatório para ADMIN e SUPER_ADMIN; sem sessão `aal2` o RLS não entrega nenhuma linha | `private.mfa_ok()`, `MfaScreen` |
+| Isolamento entre estúdios | RLS em todas as tabelas; `estudio_id` fixado por trigger a partir do usuário logado | migrations 1 e 2 |
+| Permissão por perfil e por dono | policies (ADMIN × TATUADOR × dono do registro) e RPCs que conferem perfil e status | migrations 2 e 4 |
+| Desprovisionamento imediato | usuário desativado, estúdio inativo ou licença vencida: todas as policies falham na hora | `private.acesso_liberado()` |
+| Mass assignment | `grant` por coluna; status de orçamento só por RPC; triggers protegem plano/licença e perfil | migrations 1 e 2 |
+| Dados pessoais | CPF e RG cifrados (`pgp_sym_encrypt`, AES-256), chave gerada no banco e guardada no Vault; busca por HMAC; leitura registrada no log | migration 3 |
+| Log de auditoria | triggers em estúdio, perfil, tatuador, cliente, orçamento, caixa e avaliação; guarda só nomes de campos, não valores | `public.log_auditoria` |
+| Arquivos | buckets privados, tipos e tamanho limitados no bucket, caminho por estúdio, leitura conforme o registro em `anexo` | migration 5 |
+| Erros | mensagens de regra (`REGRA: …`) mostradas ao usuário; demais erros viram texto genérico | `src/utils/errors.ts` |
+| Força bruta | rate limit do Supabase Auth; mensagem única para e-mail inexistente ou senha errada | Auth, `LoginScreen` |
+| Contas de teste | senhas aleatórias em arquivo local ignorado; no banco só o hash | `scripts/criar-contas-teste.mjs` |
+
+## Avisos do Supabase aceitos
+
+O verificador do Supabase lista as RPCs `security definer` chamáveis por usuários logados (`meu_acesso`, `orcamento_*`, `cliente_*`, `tatuador_*`, `estudio_renovar_licenca`). É intencional: cada uma confere perfil, estúdio e dono antes de agir, e é o único caminho para as operações que a tabela não permite fazer direto.
+
+## Pendências
+
+Ver a etapa 5 de [docs/plano.md](docs/plano.md): CAPTCHA, backups, alertas, rotação da chave de PII. Antes de produção: desligar cadastro aberto no Auth e fixar senha mínima de 10 caracteres.
+
+## Como verificar
+
+- `pnpm run typecheck`, `pnpm run lint`, `pnpm test`.
+- `supabase/tests/rls_e_fluxos.sql` no SQL Editor: todas as linhas com `ok = true` (não grava nada).
