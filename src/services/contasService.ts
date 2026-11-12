@@ -60,7 +60,7 @@ export function reativarTatuador(tatuadorId: string) {
   return chamar({ acao: "reativar_tatuador", tatuador_id: tatuadorId });
 }
 
-/** SUPER_ADMIN: o admin perdeu o autenticador; ele cadastra um novo no próximo login. */
+/** Celular perdido: SUPER_ADMIN reseta o do admin; ADMIN, o do tatuador. A pessoa cadastra outro no próximo login. */
 export function resetarMfa(usuarioId: string) {
   return chamar<{ removidos: number }>({ acao: "resetar_mfa", usuario_id: usuarioId });
 }

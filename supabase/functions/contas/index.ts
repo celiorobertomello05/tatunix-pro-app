@@ -6,7 +6,7 @@
 //
 // Ações:
 //   SUPER_ADMIN: criar_estudio, resetar_senha e resetar_mfa (admin de estúdio)
-//   ADMIN:       criar_acesso_tatuador, resetar_senha (tatuador do estúdio),
+//   ADMIN:       criar_acesso_tatuador, resetar_senha e resetar_mfa (tatuador do estúdio),
 //                desligar_tatuador, reativar_tatuador
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -14,11 +14,26 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 const SENHA_MINIMA = 10;
 const TIERS = ["STARTER", "PRO", "PREMIUM"];
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+/**
+ * CORS: em produção, defina TATUNIX_ORIGENS (ex.: "https://app.tatunix.com.br,https://tatunix.vercel.app")
+ * nos segredos da função. Sem ela (desenvolvimento), aceita qualquer origem — o acesso continua
+ * dependendo do token do usuário. O app Android não envia Origin, então não é afetado.
+ */
+const ORIGENS = (Deno.env.get("TATUNIX_ORIGENS") ?? "")
+  .split(",")
+  .map((o: string) => o.trim())
+  .filter(Boolean);
+
+function corsPara(req: Request): Record<string, string> {
+  const origem = req.headers.get("Origin") ?? "";
+  const permitida = ORIGENS.length === 0 ? "*" : ORIGENS.includes(origem) ? origem : ORIGENS[0];
+  return {
+    "Access-Control-Allow-Origin": permitida,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+}
 
 class Regra extends Error {
   constructor(message: string, readonly status = 400) {
@@ -26,7 +41,7 @@ class Regra extends Error {
   }
 }
 
-function resposta(corpo: unknown, status = 200) {
+function resposta(cors: Record<string, string>, corpo: unknown, status = 200) {
   return new Response(JSON.stringify(corpo), {
     status,
     headers: { ...cors, "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" },
@@ -98,6 +113,18 @@ async function auditar(admin: SupabaseClient, quem: Acesso, estudio: string | nu
     p_tabela: tabela,
     p_registro_id: id,
   });
+}
+
+/** SUPER_ADMIN gerencia admins; ADMIN gerencia os tatuadores do próprio estúdio. */
+function podeGerenciar(
+  quem: Acesso,
+  alvo: { perfil: string; estudio_id: string | null } | null,
+): alvo is { id: string; perfil: string; estudio_id: string | null } {
+  return Boolean(
+    alvo &&
+      ((quem.perfil === "SUPER_ADMIN" && alvo.perfil === "ADMIN") ||
+        (quem.perfil === "ADMIN" && alvo.perfil === "TATUADOR" && alvo.estudio_id === quem.estudio_id)),
+  );
 }
 
 /** Tatuador do estúdio do admin (de outro estúdio = "não encontrado"). */
@@ -203,11 +230,7 @@ async function executar(admin: SupabaseClient, quem: Acesso, corpo: Corpo) {
       .select("id, estudio_id, perfil")
       .eq("id", alvoId)
       .maybeSingle();
-    const pode =
-      alvo &&
-      ((quem.perfil === "SUPER_ADMIN" && alvo.perfil === "ADMIN") ||
-        (quem.perfil === "ADMIN" && alvo.perfil === "TATUADOR" && alvo.estudio_id === quem.estudio_id));
-    if (!pode) throw new Regra("Usuário não encontrado.", 404);
+    if (!podeGerenciar(quem, alvo)) throw new Regra("Usuário não encontrado.", 404);
     const { error } = await admin.auth.admin.updateUserById(alvoId, { password: nova });
     if (error) throw new Regra("Senha recusada: use uma senha mais forte.");
     await admin.rpc("servidor_encerrar_sessoes", { p_usuario_id: alvoId });
@@ -215,13 +238,13 @@ async function executar(admin: SupabaseClient, quem: Acesso, corpo: Corpo) {
     return { ok: true };
   }
 
-  // ------------------------------------------------------------- SUPER_ADMIN
-  // Admin perdeu o celular: remove os fatores TOTP; no próximo login ele cadastra outro.
+  // ------------------------------------------------------------- ambos
+  // Perdeu o celular: remove os fatores TOTP; no próximo login a pessoa cadastra outro.
+  // SUPER_ADMIN → admins; ADMIN → tatuadores do próprio estúdio (mesma regra do resetar_senha).
   if (acao === "resetar_mfa") {
-    if (quem.perfil !== "SUPER_ADMIN") throw new Regra("Sem permissão.", 403);
     const alvoId = uuid(corpo, "usuario_id");
     const { data: alvo } = await admin.from("perfil_usuario").select("id, estudio_id, perfil").eq("id", alvoId).maybeSingle();
-    if (!alvo || alvo.perfil !== "ADMIN") throw new Regra("Usuário não encontrado.", 404);
+    if (!podeGerenciar(quem, alvo)) throw new Regra("Usuário não encontrado.", 404);
     const { data: fatores, error } = await admin.auth.admin.mfa.listFactors({ userId: alvoId });
     if (error) throw error;
     for (const f of fatores.factors) {
@@ -236,9 +259,11 @@ async function executar(admin: SupabaseClient, quem: Acesso, corpo: Corpo) {
   throw new Regra("Ação desconhecida.");
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
+  const cors = corsPara(req);
+  const responder = (corpo: unknown, status = 200) => resposta(cors, corpo, status);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return resposta({ message: "Método não permitido." }, 405);
+  if (req.method !== "POST") return responder({ message: "Método não permitido." }, 405);
 
   const url = Deno.env.get("SUPABASE_URL")!;
   const authorization = req.headers.get("Authorization") ?? "";
@@ -250,23 +275,23 @@ Deno.serve(async (req) => {
     });
     const { data: acesso, error: erroAcesso } = await comoUsuario.rpc("meu_acesso");
     const quem = acesso as Acesso | null;
-    if (erroAcesso || !quem?.usuario_id) return resposta({ message: "Sessão inválida. Entre novamente." }, 401);
-    if (quem.motivo_bloqueio) return resposta({ message: quem.motivo_bloqueio }, 403);
-    if (!quem.mfa_ok) return resposta({ message: "Confirme a verificação em duas etapas." }, 403);
+    if (erroAcesso || !quem?.usuario_id) return responder({ message: "Sessão inválida. Entre novamente." }, 401);
+    if (quem.motivo_bloqueio) return responder({ message: quem.motivo_bloqueio }, 403);
+    if (!quem.mfa_ok) return responder({ message: "Confirme a verificação em duas etapas." }, 403);
 
     const corpo = (await req.json().catch(() => null)) as Corpo | null;
-    if (!corpo || typeof corpo !== "object") return resposta({ message: "Requisição inválida." }, 400);
+    if (!corpo || typeof corpo !== "object") return responder({ message: "Requisição inválida." }, 400);
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    return resposta(await executar(admin, quem, corpo));
+    return responder(await executar(admin, quem, corpo));
   } catch (e) {
-    if (e instanceof Regra) return resposta({ message: e.message }, e.status);
+    if (e instanceof Regra) return responder({ message: e.message }, e.status);
     const msg = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : "";
     const regra = /REGRA:\s*(.+)/.exec(msg);
-    if (regra) return resposta({ message: regra[1] }, 400);
+    if (regra) return responder({ message: regra[1] }, 400);
     console.error("contas: erro inesperado", msg);
-    return resposta({ message: "Não foi possível concluir agora. Tente novamente." }, 500);
+    return responder({ message: "Não foi possível concluir agora. Tente novamente." }, 500);
   }
 });

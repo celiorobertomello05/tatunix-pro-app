@@ -19,7 +19,7 @@ $$;
 set local role authenticated;
 
 -- ------------------------------------------------------------ TATUADOR
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 insert into public.anexo (orcamento_id, tipo, nome_original, caminho, content_type, tamanho)
 select orcamento, 'REFERENCIA', 'ref.png', estudio || '/teste-ref.png', 'image/png', 100 from ref;
 insert into res select 'tatuador anexa referência no orçamento aberto', (select count(*) from public.anexo where caminho like '%/teste-ref.png')::text, '1';
@@ -82,7 +82,7 @@ insert into res select 'marketing: retenção calculada', (public.marketing_pain
 insert into res select 'admin vê o log do estúdio', ((select count(*) from public.log_auditoria) > 0)::text, 'true';
 
 -- ------------------------------------------------------------ TATUADOR de novo
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 insert into res select 'tatuador vê o ranking (agregado)', (select total::text from public.avaliacoes_ranking()), '1';
 insert into res select 'tatuador vê a própria avaliação', (select count(*) from public.avaliacao)::text, '1';
 

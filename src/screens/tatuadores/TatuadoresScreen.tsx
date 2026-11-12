@@ -127,7 +127,20 @@ function AcessoTatuador({
   const temAcesso = Boolean(tatuador.usuarioId);
 
   if (!aberto) {
-    return <BotaoPequeno titulo={temAcesso ? "Redefinir senha" : "Criar acesso ao sistema"} onPress={() => setAberto(true)} />;
+    return (
+      <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
+        <BotaoPequeno titulo={temAcesso ? "Redefinir senha" : "Criar acesso ao sistema"} onPress={() => setAberto(true)} />
+        {temAcesso ? (
+          <BotaoConfirmar
+            titulo="Resetar verificação em duas etapas"
+            confirmacao="Use se o tatuador perdeu o celular. Ele cadastra outro autenticador no próximo login."
+            onConfirm={() =>
+              void executar(() => contas.resetarMfa(tatuador.usuarioId!), "Autenticador removido; o tatuador cadastra outro ao entrar.")
+            }
+          />
+        ) : null}
+      </View>
+    );
   }
 
   async function enviar() {

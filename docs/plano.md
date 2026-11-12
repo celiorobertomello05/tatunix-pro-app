@@ -7,7 +7,7 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [x] Expo + TypeScript rodando na web e no Android (`pnpm dev`, `pnpm export:android`).
 - [x] Schema completo no Supabase com RLS por estúdio (`supabase/migrations`): todas as tabelas da versão Java.
 - [x] Regras no servidor: fluxo de orçamento (RPCs), agenda sem conflito (constraint de exclusão), limite de tatuadores do plano, renovação de licença, resumo financeiro com comissão, notificações automáticas, anonimização de cliente.
-- [x] Segurança desde o início: MFA obrigatório para ADMIN/SUPER_ADMIN (RLS exige `aal2`), CPF/RG cifrados com chave no Vault, log de auditoria por trigger, sessão fora do `localStorage`, Storage privado.
+- [x] Segurança desde o início: MFA obrigatório para todos os perfis (RLS exige `aal2`), CPF/RG cifrados com chave no Vault, log de auditoria por trigger, sessão fora do `localStorage`, Storage privado.
 - [x] Login, cadastro do autenticador (TOTP), tela de bloqueio e painel por perfil.
 - [x] Testes: regras puras (`pnpm test`) e RLS/fluxos (`supabase/tests/rls_e_fluxos.sql`, 26 casos).
 

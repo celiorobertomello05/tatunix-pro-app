@@ -8,7 +8,7 @@ Versão Expo + Supabase do Tatunix Pro. As pendências da auditoria da versão J
 |---|---|---|
 | Segredos | App só tem `EXPO_PUBLIC_SUPABASE_URL` e a chave publishable/anon. `service_role` só em Edge Functions. `.env` ignorado, `.env.example` versionado | `.gitignore`, `src/config/env.ts` |
 | Sessão | Android: Keystore (`expo-secure-store`). Web: só em memória, **nunca em `localStorage`** (recarregar a página pede login) | `src/lib/secureStorage.ts` |
-| MFA | TOTP obrigatório para ADMIN e SUPER_ADMIN; sem sessão `aal2` o RLS não entrega nenhuma linha | `private.mfa_ok()`, `MfaScreen` |
+| MFA | TOTP obrigatório para todos os perfis; sem sessão `aal2` o RLS não entrega nenhuma linha. Celular perdido: o SUPER_ADMIN reseta o do admin, e o ADMIN o do tatuador | `private.mfa_ok()`, `MfaScreen`, `resetar_mfa` |
 | Isolamento entre estúdios | RLS em todas as tabelas; `estudio_id` fixado por trigger a partir do usuário logado | migrations 1 e 2 |
 | Permissão por perfil e por dono | policies (ADMIN × TATUADOR × dono do registro) e RPCs que conferem perfil e status | migrations 2 e 4 |
 | Desprovisionamento imediato | usuário desativado, estúdio inativo ou licença vencida: todas as policies falham na hora | `private.acesso_liberado()` |

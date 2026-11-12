@@ -73,7 +73,7 @@ export async function carregarAcesso(): Promise<MeuAcesso | null> {
 }
 
 // ---------------------------------------------------------------------------
-// MFA (TOTP) — obrigatório para ADMIN e SUPER_ADMIN; o RLS exige sessão aal2.
+// MFA (TOTP) — obrigatório para todos os perfis; o RLS exige sessão aal2.
 // ---------------------------------------------------------------------------
 
 /** Fator TOTP já confirmado da conta, se houver. */

@@ -10,7 +10,7 @@ A versão anterior (Spring Boot + MySQL + React) continua no repositório `tatun
 - **ADMIN**: dono do estúdio (tudo do próprio estúdio; decide orçamentos).
 - **TATUADOR**: própria agenda, próprios ganhos, envia orçamentos.
 
-ADMIN e SUPER_ADMIN entram com senha + código do aplicativo autenticador (MFA).
+Todos entram com senha + código do aplicativo autenticador (MFA).
 
 ## Rodar
 

@@ -47,7 +47,7 @@ exception when others then insert into res values ('admin sem MFA: caixa recusad
 end $$;
 
 -- TATUADOR
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 do $$ begin
   perform public.financeiro_por_tatuador();
   insert into res values ('tatuador: comissões de todos recusado', 'aceitou', 'recusado');

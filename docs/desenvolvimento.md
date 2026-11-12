@@ -48,7 +48,7 @@ O script `scripts/criar-contas-teste.mjs` gera o estúdio "Black Gold Tattoo (de
 - `admin@demo.tatunix.example`
 - `tatuador@demo.tatunix.example`
 
-As **senhas** são aleatórias e ficam só em `supabase/.contas-teste.local.md`, que é ignorado pelo Git; o banco recebe apenas o hash. ADMIN e SUPER_ADMIN pedem o cadastro de um aplicativo autenticador (Google Authenticator, Microsoft Authenticator…) no primeiro login.
+As **senhas** são aleatórias e ficam só em `supabase/.contas-teste.local.md`, que é ignorado pelo Git; o banco recebe apenas o hash. Todas as contas pedem o cadastro de um aplicativo autenticador (Google Authenticator, Microsoft Authenticator…) no primeiro login.
 
 ## Verificações
 

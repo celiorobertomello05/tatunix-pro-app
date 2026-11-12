@@ -16,7 +16,7 @@ function emBlocos(chave: string) {
 }
 
 /**
- * Segundo fator obrigatório para ADMIN e SUPER_ADMIN.
+ * Segundo fator obrigatório para todos os perfis.
  * Primeira vez: cadastra o autenticador (QR code, link ou chave). Depois: só pede o código.
  * Sem isto o banco não entrega nenhum dado (RLS exige sessão aal2).
  */
@@ -118,7 +118,7 @@ export default function MfaScreen() {
         titulo="Verificação em duas etapas"
         texto={
           primeiraVez
-            ? `${nome ? `${nome}, c` : "C"}ontas de administração precisam de um código do aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar). Configure uma vez e use sempre que entrar.`
+            ? `${nome ? `${nome}, p` : "P"}ara proteger os dados do estúdio, todas as contas precisam de um código do aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar). Configure uma vez e use sempre que entrar.`
             : "Abra o aplicativo autenticador e digite o código do Tatunix Pro."
         }
       />
@@ -162,7 +162,7 @@ export default function MfaScreen() {
         <Text style={styles.sair}>Sair e entrar com outra conta</Text>
       </Pressable>
       {!primeiraVez ? (
-        <Text style={styles.ajuda}>Perdeu o celular? Peça ao suporte da plataforma para redefinir a verificação.</Text>
+        <Text style={styles.ajuda}>Perdeu o celular? Peça ao dono do estúdio (ou ao suporte, se você for o dono) para redefinir a verificação.</Text>
       ) : null}
     </CartaoAcesso>
   );

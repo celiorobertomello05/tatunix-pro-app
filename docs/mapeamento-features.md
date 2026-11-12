@@ -175,7 +175,7 @@ Supabase: buckets **privados** `anexos` e `fotos`, caminho `estudio/<estudio_id>
 | **Token no `localStorage` (risco aceito)** | **Resolvido:** Android guarda a sessão no Keystore (`expo-secure-store`); na web a sessão fica só em memória (recarregar a página pede login de novo) |
 | Rate limit de login (IP e e-mail) | rate limit nativo do Supabase Auth |
 | **CAPTCHA (pendente)** | Turnstile/hCaptcha nativo do Supabase Auth (`captchaToken` no `signInWithPassword`) — etapa 2 |
-| **MFA para admin (pendente)** | TOTP do Supabase Auth; o RLS exige `aal2` para ADMIN e SUPER_ADMIN, então sem o segundo fator o banco não entrega nada |
+| **MFA para admin (pendente)** | TOTP do Supabase Auth; o RLS exige `aal2` para todos os perfis (desde 15/11/2026 também o TATUADOR), então sem o segundo fator o banco não entrega nada |
 | **CPF/RG em texto (pendente)** | cifrados com `pgcrypto` e chave guardada no Supabase Vault, gerada no próprio banco (nunca no repositório) |
 | **Log de auditoria (pendente)** | tabela `log_auditoria` alimentada por triggers `security definer`; ninguém escreve direto; SUPER_ADMIN lê tudo, ADMIN lê o do estúdio |
 | **Backups (pendente)** | ver `docs/plano.md`: dump diário via GitHub Actions (cifrado) + teste de restauração; PITR se migrar para o plano Pro |

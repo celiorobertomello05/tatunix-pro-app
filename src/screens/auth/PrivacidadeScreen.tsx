@@ -31,7 +31,7 @@ export default function PrivacidadeScreen({ aoVoltar }: { aoVoltar: () => void }
       </Secao>
       <Secao titulo="3. Para que usamos">
         {"• Permitir que o estúdio organize agenda, clientes, orçamentos e financeiro.\n" +
-          "• Autenticar usuários (com verificação em duas etapas para administradores) e proteger o sistema contra acessos indevidos.\n" +
+          "• Autenticar usuários (com verificação em duas etapas para todos) e proteger o sistema contra acessos indevidos.\n" +
           "• Cumprir obrigações legais, como a guarda de registros de acesso (Marco Civil da Internet).\n" +
           "Não vendemos dados e não usamos dados para publicidade."}
       </Secao>
@@ -53,7 +53,7 @@ export default function PrivacidadeScreen({ aoVoltar }: { aoVoltar: () => void }
         assuntos, fale com: {env.supportEmail}.
       </Secao>
       <Secao titulo="7. Segurança">
-        Senhas com hash, verificação em duas etapas para administradores, CPF e RG cifrados, isolamento de dados entre
+        Senhas com hash, verificação em duas etapas para todos os usuários, CPF e RG cifrados, isolamento de dados entre
         estúdios no próprio banco, arquivos em armazenamento privado, log de auditoria e alertas automáticos.
       </Secao>
       <Txt variante="legenda" cor={colors.text3}>

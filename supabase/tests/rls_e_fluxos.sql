@@ -29,7 +29,12 @@ set local role authenticated;
 -- ---------------------------------------------------------------- TATUADOR
 select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
 insert into res values
-  ('tatuador: não exige MFA', public.meu_acesso() ->> 'mfa_ok', 'true'),
+  ('tatuador sem MFA: nada visível', (select count(*) from public.cliente)::text, '0'),
+  ('tatuador sem MFA: app pede o código', public.meu_acesso() ->> 'mfa_ok', 'false');
+
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
+insert into res values
+  ('tatuador com MFA: liberado', public.meu_acesso() ->> 'mfa_ok', 'true'),
   ('tatuador: só clientes do estúdio', (select count(*) from public.cliente where estudio_id = '00000000-0000-0000-0000-0000000000e2')::text, '0'),
   ('tatuador: vê só o próprio cadastro', (select count(*) from public.tatuador where usuario_id <> auth.uid())::text, '0'),
   ('tatuador: sem acesso ao estoque', (select count(*) from public.item_estoque)::text, '0'),
@@ -104,7 +109,7 @@ exception when others then insert into res values ('admin: não muda o próprio 
 end $$;
 
 -- ---------------------------------------------------------------- TATUADOR de novo
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 insert into res values ('notificação de revisão chegou', (select string_agg(tipo, ',') from public.notificacao), 'ORCAMENTO_CONTRAPROPOSTA');
 select public.orcamento_reenviar((select id from public.orcamento where cliente_nome = 'Cliente X'),
   'Cliente X', 'Dragão', 'Costas', 30, 40, 2200, '3 sessões', null);

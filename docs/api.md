@@ -7,7 +7,7 @@ O app usa o Supabase de três formas:
 
 Os erros de regra chegam como `REGRA: texto para o usuário`, e o app mostra só esse texto (`src/utils/errors.ts`).
 
-Legenda dos perfis: **S** = SUPER_ADMIN, **A** = ADMIN, **T** = TATUADOR. ADMIN e SUPER_ADMIN exigem MFA (`aal2`).
+Legenda dos perfis: **S** = SUPER_ADMIN, **A** = ADMIN, **T** = TATUADOR. Todos os perfis exigem MFA (`aal2`).
 
 ## Tabelas
 

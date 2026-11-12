@@ -19,7 +19,7 @@
 - Nunca expor, registrar ou versionar `service_role`, senhas ou valores do `.env`.
 - O app usa só a URL e a chave publishable/anon.
 - Toda tabela tem RLS e grants mínimos; estúdio, perfil e dono vêm do usuário logado, nunca do app.
-- ADMIN e SUPER_ADMIN exigem MFA (`aal2`); não enfraqueça `private.acesso_liberado()`.
+- Todos os perfis exigem MFA (`aal2`); não enfraqueça `private.acesso_liberado()`.
 - CPF/RG só cifrados (RPCs de documentos). Nada de dados pessoais reais no repositório.
 - Regras de negócio no servidor (RPC/trigger) com mensagem `REGRA: …`; o app só valida para a experiência do usuário.
 

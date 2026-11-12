@@ -14,7 +14,7 @@ $$;
 set local role authenticated;
 
 -- TATUADOR cadastra cliente com documentos e depois troca só o CPF
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 insert into public.cliente (nome, telefone) values ('Cliente Teste Etapa 2', '(11) 90000-0099');
 select public.cliente_definir_documentos((select id from public.cliente where nome = 'Cliente Teste Etapa 2'), '123.456.789-09', 'RG-TESTE-1');
 select public.cliente_definir_documentos((select id from public.cliente where nome = 'Cliente Teste Etapa 2'), '529.982.247-25', null);
@@ -44,7 +44,7 @@ insert into public.agendamento (tatuador_id, cliente_id, inicio, fim)
 select (select id from public.tatuador limit 1), (select id from public.cliente where nome = 'Cliente Teste Etapa 2'),
        (private.hoje() + 2 + time '10:00') at time zone 'America/Sao_Paulo',
        (private.hoje() + 2 + time '11:00') at time zone 'America/Sao_Paulo';
-select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');
 insert into res select 'tatuador notificado do agendamento', (select count(*) from public.notificacao where tipo = 'AGENDAMENTO_NOVO')::text, '1';
 
 -- TATUADOR exclui o cliente (anonimiza)
