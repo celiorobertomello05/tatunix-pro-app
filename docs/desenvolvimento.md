@@ -19,9 +19,19 @@ No `.env`, preencha só a **URL** e a chave **publishable/anon** do Supabase (Pr
 
 ## Rodar
 
+No Windows, use o script, que garante que o app leia o `.env` **deste** projeto:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\dev.ps1 -Porta 8090
+```
+
+Nos outros sistemas, ou se não houver variáveis do Supabase definidas no sistema:
+
 ```bash
 npx expo start
 ```
+
+**Atenção:** o Expo dá preferência às variáveis já definidas no sistema em vez do `.env`. Se o seu usuário do Windows tiver `EXPO_PUBLIC_SUPABASE_URL` ou `EXPO_PUBLIC_SUPABASE_ANON_KEY` de outro projeto (por exemplo, o SOS Estudante), o login falha com "Sem conexão": o app tenta outro Supabase. O script remove essas variáveis só para o processo do Tatunix. Para resolver de vez, apague-as em Configurações do Windows → Variáveis de ambiente, ou use `.env` em cada projeto. Para conferir, a primeira linha do terminal deve dizer `env: export EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_SUPABASE_URL …`.
 
 - **Web:** abra o endereço "Web" que o terminal mostra (ex.: http://localhost:8081) ou aperte `w`.
 - **Celular (Expo Go):** escaneie o QR code com o Expo Go (Android) ou com a câmera (iPhone). Se o celular não conectar:
