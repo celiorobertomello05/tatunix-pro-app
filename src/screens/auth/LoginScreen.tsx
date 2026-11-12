@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
+import { Captcha, captchaAtivo } from "../../components/Captcha";
 import { Aviso, Botao, Campo, Cartao, Tela, Txt } from "../../components/ui";
 import { authDisponivel } from "../../services/authService";
 import { useApp } from "../../store/AppStore";
@@ -13,22 +14,32 @@ export default function LoginScreen() {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  // O token do CAPTCHA vale uma vez: após cada tentativa o widget é recriado.
+  const [tentativa, setTentativa] = useState(0);
+  const aoMudarToken = useCallback((t: string | null) => setCaptcha(t), []);
 
   async function enviar() {
     if (!emailValido(email) || !senha) {
       setErro("Informe e-mail e senha.");
       return;
     }
+    if (captchaAtivo() && !captcha) {
+      setErro("Confirme que você não é um robô.");
+      return;
+    }
     setErro(null);
     setEnviando(true);
     try {
-      await entrar(email, senha);
+      await entrar(email, senha, captcha);
     } catch (e) {
       // Mesma mensagem para conta inexistente ou senha errada (sem enumeração de contas).
       setErro(mensagemAmigavel(e));
     } finally {
       setEnviando(false);
       setSenha("");
+      setCaptcha(null);
+      setTentativa((n) => n + 1);
     }
   }
 
@@ -64,6 +75,7 @@ export default function LoginScreen() {
             textContentType="password"
             onSubmitEditing={() => void enviar()}
           />
+          <Captcha key={tentativa} aoMudarToken={aoMudarToken} />
           {erro ? <Aviso texto={erro} /> : null}
           <Botao titulo="Entrar" onPress={() => void enviar()} carregando={enviando} />
         </Cartao>

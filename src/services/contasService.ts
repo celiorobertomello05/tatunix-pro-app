@@ -59,3 +59,8 @@ export function desligarTatuador(tatuadorId: string) {
 export function reativarTatuador(tatuadorId: string) {
   return chamar({ acao: "reativar_tatuador", tatuador_id: tatuadorId });
 }
+
+/** SUPER_ADMIN: o admin perdeu o autenticador; ele cadastra um novo no próximo login. */
+export function resetarMfa(usuarioId: string) {
+  return chamar<{ removidos: number }>({ acao: "resetar_mfa", usuario_id: usuarioId });
+}

@@ -54,12 +54,23 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [ ] Câmera direta para fotos do resultado (hoje: galeria ou arquivo).
 - [ ] Limpeza periódica de arquivos de anexos removidos (registro inativo) no Storage.
 
-## Etapa 5 — pendências de segurança operacionais
+## Etapa 5 — segurança operacional (código pronto; falta configurar contas externas)
 
-| Item | Como | Status |
+| Item | Como ficou | Status |
 |---|---|---|
-| CAPTCHA no login | Cloudflare Turnstile habilitado no Supabase Auth; widget na web e WebView no Android passando `captchaToken` | a fazer |
-| Backups | Plano gratuito não tem backup diário baixável: GitHub Action diária com `pg_dump` (conexão em secret do repositório), artefato cifrado e retenção de 7 dias; teste de restauração mensal num projeto separado. No plano Pro, ativar PITR | a fazer |
-| Alertas | consulta diária no `log_auditoria` (ex.: muitos `VER_DOCUMENTOS` ou desativações) com aviso por e-mail | a fazer |
-| Rotação da chave de PII | função que recifra CPF/RG com chave nova do Vault | a fazer |
-| Build de produção | EAS (`eas.json` com perfis development/preview/production), como no SOS Estudante | a fazer |
+| Alertas | `private.verificar_alertas()` roda a cada 15 min (pg_cron) sobre o `log_auditoria`: leitura em massa de CPF/RG, muitas redefinições de senha, exclusão em massa de clientes, muitos tatuadores desligados, licença vencendo. Sem duplicar na mesma hora. SUPER_ADMIN vê e resolve na tela Auditoria | pronto |
+| Rotação da chave de PII | `select private.rotacionar_chave_pii();` no SQL Editor: chave nova no Vault, recifra CPF/RG e recalcula o hash de busca numa transação. O app não consegue chamar | pronto |
+| MFA perdido | SUPER_ADMIN reseta o autenticador do admin (Edge Function `contas`, ação `resetar_mfa`), encerra as sessões e registra no log | pronto |
+| CAPTCHA no login | Cloudflare Turnstile: widget na web e WebView no Android passando `captchaToken`. Desligado enquanto `EXPO_PUBLIC_TURNSTILE_SITE_KEY` estiver vazia | **falta configurar** (ver abaixo) |
+| Backups | `.github/workflows/backup.yml`: `pg_dump` diário cifrado com GPG, artefato de 7 dias; restauração em [backups.md](backups.md) | **falta o repositório no GitHub e os segredos** |
+| Build Android | `eas.json` com perfis development, preview (APK) e production (AAB) | **falta `eas init` na sua conta Expo** |
+| Testes | `supabase/tests/etapa5_alertas_chave.sql` (12 casos) | pronto |
+
+### Para ligar o CAPTCHA (passo a passo)
+
+1. Cloudflare → Turnstile → **Add widget**. Hostnames: `localhost` e o domínio do app. Modo: *Managed*.
+2. Copie a **Site Key**, que é pública, para o `.env`, em `EXPO_PUBLIC_TURNSTILE_SITE_KEY`, e o domínio em `EXPO_PUBLIC_TURNSTILE_BASE_URL`.
+3. Supabase → Authentication → **Attack Protection** → Enable CAPTCHA → Turnstile → cole a **Secret Key**. Ela fica só no Supabase, nunca no app nem no repositório.
+4. Reinicie o app (`pnpm dev`). O login passa a exigir o desafio.
+
+Faça o passo 3 **depois** do passo 2. Se o CAPTCHA for ligado no Supabase com o app sem a chave pública, ninguém consegue entrar.

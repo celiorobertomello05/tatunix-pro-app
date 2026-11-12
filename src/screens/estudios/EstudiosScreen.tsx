@@ -193,6 +193,14 @@ function DetalhesEstudio({
               void executar(() => contas.resetarSenha(adminId, senha), "Senha do administrador redefinida.").then(() => setSenha(""));
             }}
           />
+          <BotaoConfirmar
+            titulo="Resetar verificação em duas etapas"
+            confirmacao="Use se o admin perdeu o celular. Ele cadastra outro autenticador no próximo login."
+            onConfirm={() => {
+              if (!adminId) return;
+              void executar(() => contas.resetarMfa(adminId), "Autenticador removido; o admin cadastra outro ao entrar.");
+            }}
+          />
         </>
       ) : null}
       {erro ? <Aviso texto={erro} /> : null}

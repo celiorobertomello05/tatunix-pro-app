@@ -5,7 +5,7 @@
 // vêm do banco, nunca do corpo da requisição.
 //
 // Ações:
-//   SUPER_ADMIN: criar_estudio, resetar_senha (admin de estúdio)
+//   SUPER_ADMIN: criar_estudio, resetar_senha e resetar_mfa (admin de estúdio)
 //   ADMIN:       criar_acesso_tatuador, resetar_senha (tatuador do estúdio),
 //                desligar_tatuador, reativar_tatuador
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -213,6 +213,24 @@ async function executar(admin: SupabaseClient, quem: Acesso, corpo: Corpo) {
     await admin.rpc("servidor_encerrar_sessoes", { p_usuario_id: alvoId });
     await auditar(admin, quem, alvo.estudio_id, "RESETAR_SENHA", "perfil_usuario", alvoId);
     return { ok: true };
+  }
+
+  // ------------------------------------------------------------- SUPER_ADMIN
+  // Admin perdeu o celular: remove os fatores TOTP; no próximo login ele cadastra outro.
+  if (acao === "resetar_mfa") {
+    if (quem.perfil !== "SUPER_ADMIN") throw new Regra("Sem permissão.", 403);
+    const alvoId = uuid(corpo, "usuario_id");
+    const { data: alvo } = await admin.from("perfil_usuario").select("id, estudio_id, perfil").eq("id", alvoId).maybeSingle();
+    if (!alvo || alvo.perfil !== "ADMIN") throw new Regra("Usuário não encontrado.", 404);
+    const { data: fatores, error } = await admin.auth.admin.mfa.listFactors({ userId: alvoId });
+    if (error) throw error;
+    for (const f of fatores.factors) {
+      const { error: e2 } = await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId: alvoId });
+      if (e2) throw e2;
+    }
+    await admin.rpc("servidor_encerrar_sessoes", { p_usuario_id: alvoId });
+    await auditar(admin, quem, alvo.estudio_id, "RESETAR_MFA", "perfil_usuario", alvoId);
+    return { removidos: fatores.factors.length };
   }
 
   throw new Regra("Ação desconhecida.");

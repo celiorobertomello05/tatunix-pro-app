@@ -226,3 +226,41 @@ export async function logAuditoria(): Promise<RegistroAuditoria[]> {
     campos: l.campos,
   }));
 }
+
+// ---------------------------------------------------------------------------
+// Alertas de segurança (SUPER_ADMIN)
+// ---------------------------------------------------------------------------
+export interface AlertaSeguranca {
+  id: number;
+  criadoEm: string;
+  regra: string;
+  gravidade: "INFO" | "ATENCAO" | "CRITICO";
+  descricao: string;
+  resolvido: boolean;
+}
+
+export async function alertasAbertos(): Promise<AlertaSeguranca[]> {
+  const { data, error } = await requireSupabase()
+    .from("alerta_seguranca")
+    .select("id, criado_em, regra, gravidade, descricao, resolvido")
+    .eq("resolvido", false)
+    .order("criado_em", { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data ?? []).map((a) => ({
+    id: a.id,
+    criadoEm: a.criado_em,
+    regra: a.regra,
+    gravidade: a.gravidade,
+    descricao: a.descricao,
+    resolvido: a.resolvido,
+  }));
+}
+
+export async function resolverAlerta(id: number) {
+  const { error } = await requireSupabase()
+    .from("alerta_seguranca")
+    .update({ resolvido: true, resolvido_em: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}

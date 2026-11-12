@@ -21,6 +21,11 @@ Versão Expo + Supabase do Tatunix Pro. As pendências da auditoria da versão J
 | Gestão de contas | Edge Function `contas` com `service_role` só no servidor; autor identificado pelo token (`meu_acesso`), exige MFA; funções `servidor_*` só executáveis pela `service_role`; desligar ou resetar senha encerra as sessões | `supabase/functions/contas`, migration 6 |
 | Configuração do Auth | cadastro aberto desligado; senha mínima de 10 caracteres; TOTP habilitado | painel do Supabase → Authentication |
 | Contas de teste | senhas aleatórias em arquivo local ignorado; no banco só o hash | `scripts/criar-contas-teste.mjs` |
+| Alertas | pg_cron a cada 15 min: leitura em massa de CPF/RG, redefinições de senha, exclusões em massa, desligamentos, licença vencendo; só o SUPER_ADMIN vê | `private.verificar_alertas()`, tela Auditoria |
+| Rotação de chave | `private.rotacionar_chave_pii()` recifra tudo numa transação; só pelo SQL Editor | migration de alertas e chave |
+| MFA perdido | SUPER_ADMIN remove o autenticador do admin (Edge Function), sessões encerradas, ação no log | `resetar_mfa` |
+| CAPTCHA | Cloudflare Turnstile no login (web e Android), validado pelo Supabase Auth; chave secreta só no painel do Supabase | `src/components/Captcha*.tsx` |
+| Backups | dump diário cifrado (GPG AES-256) via GitHub Actions; chave de PII guardada à parte; restauração testada em projeto separado | `.github/workflows/backup.yml`, `docs/backups.md` |
 
 ## Avisos do Supabase aceitos
 
@@ -28,9 +33,11 @@ O verificador do Supabase lista as RPCs `security definer` chamáveis por usuár
 
 ## Pendências
 
-Ver a etapa 5 de [docs/plano.md](docs/plano.md): CAPTCHA, backups, alertas, rotação da chave de PII. A CORS da Edge Function aceita qualquer origem (o acesso depende do token); restringir ao domínio do app quando houver deploy web.
+- Ligar o CAPTCHA (contas Cloudflare e Supabase) e os backups (repositório e segredos no GitHub): passo a passo na etapa 5 de [docs/plano.md](docs/plano.md) e em [docs/backups.md](docs/backups.md).
+- A CORS da Edge Function aceita qualquer origem (o acesso depende do token); restringir ao domínio do app quando houver deploy web.
+- Alertas aparecem no app; aviso por e-mail exige SMTP próprio.
 
 ## Como verificar
 
 - `pnpm run typecheck`, `pnpm run lint`, `pnpm test`.
-- `supabase/tests/rls_e_fluxos.sql` no SQL Editor: todas as linhas com `ok = true` (não grava nada).
+- No SQL Editor, cada arquivo de `supabase/tests/` (não grava nada): `rls_e_fluxos.sql` mostra `ok = true` em todas as linhas; os demais mostram `ok = total`.

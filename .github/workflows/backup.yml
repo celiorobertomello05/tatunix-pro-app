@@ -1,0 +1,64 @@
+name: Backup diário do banco
+
+# Dump diário do Postgres do Supabase, cifrado com GPG (AES-256) e guardado como artefato
+# do GitHub por 7 dias. Procedimento de restauração: docs/backups.md.
+#
+# Segredos do repositório (Settings → Secrets and variables → Actions), nunca no código:
+#   SUPABASE_DB_URL    — string de conexão "Session pooler" do projeto (com a senha do banco)
+#   BACKUP_PASSPHRASE  — frase longa para cifrar o arquivo (guarde no cofre de senhas)
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # 03:00 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Conferir segredos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Configure SUPABASE_DB_URL e BACKUP_PASSPHRASE nos segredos do repositório." >&2
+            exit 1
+          fi
+
+      - name: Instalar cliente do Postgres 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Gerar e cifrar o dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          ARQ="tatunix-$(date -u +%Y%m%d-%H%M).dump"
+          # Esquemas da aplicação e o Auth (contas). Formato custom: restaura com pg_restore.
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=private --schema=auth --schema=storage \
+            --file="$ARQ"
+          # A frase entra pela entrada padrão (não aparece na lista de processos).
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output "$ARQ.gpg" "$ARQ"
+          shred -u "$ARQ"
+          ls -lh "$ARQ.gpg"
+          echo "ARQ=$ARQ.gpg" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: ${{ env.ARQ }}
+          retention-days: 7
+          if-no-files-found: error

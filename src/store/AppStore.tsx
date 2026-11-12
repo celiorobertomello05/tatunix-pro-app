@@ -9,7 +9,7 @@ interface AppApi {
   acesso: MeuAcesso | null;
   /** Relê o acesso no servidor (após login, MFA ou mudança de sessão). */
   recarregar: () => Promise<void>;
-  entrar: (email: string, senha: string) => Promise<void>;
+  entrar: (email: string, senha: string, captchaToken?: string | null) => Promise<void>;
   sair: () => Promise<void>;
 }
 
@@ -48,8 +48,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [recarregar]);
 
   const entrar = useCallback(
-    async (email: string, senha: string) => {
-      await auth.entrar(email, senha);
+    async (email: string, senha: string, captchaToken?: string | null) => {
+      await auth.entrar(email, senha, captchaToken);
       await recarregar();
     },
     [recarregar],

@@ -26,6 +26,7 @@ export function mensagemAmigavel(erro: unknown): string {
   const regra = /REGRA:\s*(.+)/.exec(message);
   if (regra) return regra[1].trim();
   if (/invalid login credentials/i.test(message)) return "E-mail ou senha incorretos.";
+  if (/captcha/i.test(message)) return "Não foi possível confirmar que você não é um robô. Tente de novo.";
   if (/email not confirmed/i.test(message)) return "Confirme seu e-mail antes de entrar.";
   if (/rate limit|too many/i.test(message) || code === "over_request_rate_limit") {
     return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";

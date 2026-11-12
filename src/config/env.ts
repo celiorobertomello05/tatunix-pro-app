@@ -10,6 +10,10 @@ export const env = {
   supabaseUrl,
   supabaseAnonKey,
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || "suporte@example.com",
+  /** Chave PÚBLICA do Cloudflare Turnstile. Vazia = login sem CAPTCHA. */
+  turnstileSiteKey: process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "",
+  /** Domínio cadastrado no Turnstile, usado pela WebView no Android. */
+  turnstileBaseUrl: process.env.EXPO_PUBLIC_TURNSTILE_BASE_URL?.trim() || "https://localhost",
 };
 
 export const isSupabaseConfigured =

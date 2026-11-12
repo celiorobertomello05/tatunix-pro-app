@@ -7,8 +7,12 @@ export function authDisponivel() {
   return Boolean(supabase);
 }
 
-export async function entrar(email: string, senha: string) {
-  const { error } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password: senha });
+export async function entrar(email: string, senha: string, captchaToken?: string | null) {
+  const { error } = await requireSupabase().auth.signInWithPassword({
+    email: email.trim(),
+    password: senha,
+    options: captchaToken ? { captchaToken } : undefined,
+  });
   if (error) throw error;
 }
 
