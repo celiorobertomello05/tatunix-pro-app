@@ -33,11 +33,14 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [ ] Busca de endereço pelo CEP (ViaCEP), como na versão Java.
 - [ ] Seletor de data/hora nativo (hoje são campos de texto AAAA-MM-DD e HH:MM).
 
-## Etapa 3 — dinheiro e relatórios
+## Etapa 3 — dinheiro e relatórios (pronta)
 
-1. Financeiro do mês com metas; comissões por tatuador (`financeiro_por_tatuador`).
-2. Caixa: lançamentos e painel entradas/saídas/saldo.
-3. Relatórios por período (faturamento, ticket médio, sessões por status, ranking).
+- [x] Financeiro do mês (ADMIN): bruto, comissões, líquido, barras de meta (só quando definidas) e quanto pagar a cada tatuador (`financeiro_por_tatuador`).
+- [x] Caixa: entradas (sessões concluídas + lançamentos), saídas, saldo, novo lançamento com forma de pagamento e remoção lógica (`financeiro_painel`).
+- [x] Relatórios por período (até 1 ano): faturamento, ticket médio, comissões, líquido, sessões por status, ranking de tatuadores e principais clientes (`relatorio_periodo`).
+- [x] Todas as funções são `security invoker` (o RLS vale) e recusam quem não é ADMIN com MFA.
+- [x] Testes: 17 de regras puras; `supabase/tests/etapa3_financeiro.sql` (13 casos).
+- [ ] Exportar relatório (PDF/CSV).
 
 ## Etapa 4 — apoio
 

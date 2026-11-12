@@ -6,7 +6,8 @@ import { numeroOuNulo, problemaNaSenha } from "../src/utils/validation.ts";
 test("menu por perfil", () => {
   assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "configuracoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
-    "painel", "agenda", "clientes", "orcamentos", "tatuadores", "notificacoes", "configuracoes",
+    "painel", "agenda", "clientes", "orcamentos", "financeiro", "caixa", "relatorios",
+    "tatuadores", "notificacoes", "configuracoes",
   ]);
   assert.deepEqual(menuDoPerfil("TATUADOR"), ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"]);
 });
@@ -15,6 +16,7 @@ test("rota de outro perfil cai no painel", () => {
   assert.equal(rotaPermitida("TATUADOR", "tatuadores"), "painel");
   assert.equal(rotaPermitida("ADMIN", "estudios"), "painel");
   assert.equal(rotaPermitida("ADMIN", "tatuadores"), "tatuadores");
+  assert.equal(rotaPermitida("TATUADOR", "caixa"), "painel");
 });
 
 test("senha: mínimo de 10, máximo de 72 e confirmação", () => {

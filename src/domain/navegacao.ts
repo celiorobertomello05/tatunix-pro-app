@@ -7,6 +7,9 @@ export type Rota =
   | "clientes"
   | "orcamentos"
   | "notificacoes"
+  | "financeiro"
+  | "caixa"
+  | "relatorios"
   | "estudios"
   | "tatuadores"
   | "configuracoes";
@@ -17,6 +20,9 @@ export const NOME_ROTA: Record<Rota, string> = {
   clientes: "Clientes",
   orcamentos: "Orçamentos",
   notificacoes: "Notificações",
+  financeiro: "Financeiro",
+  caixa: "Caixa",
+  relatorios: "Relatórios",
   estudios: "Estúdios",
   tatuadores: "Tatuadores",
   configuracoes: "Configurações",
@@ -24,7 +30,18 @@ export const NOME_ROTA: Record<Rota, string> = {
 
 const MENU: Record<Perfil, Rota[]> = {
   SUPER_ADMIN: ["painel", "estudios", "configuracoes"],
-  ADMIN: ["painel", "agenda", "clientes", "orcamentos", "tatuadores", "notificacoes", "configuracoes"],
+  ADMIN: [
+    "painel",
+    "agenda",
+    "clientes",
+    "orcamentos",
+    "financeiro",
+    "caixa",
+    "relatorios",
+    "tatuadores",
+    "notificacoes",
+    "configuracoes",
+  ],
   TATUADOR: ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"],
 };
 

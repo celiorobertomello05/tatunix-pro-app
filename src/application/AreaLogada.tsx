@@ -8,6 +8,9 @@ import AgendaScreen from "../screens/agenda/AgendaScreen";
 import ClientesScreen from "../screens/clientes/ClientesScreen";
 import ConfiguracoesScreen from "../screens/configuracoes/ConfiguracoesScreen";
 import EstudiosScreen from "../screens/estudios/EstudiosScreen";
+import CaixaScreen from "../screens/financeiro/CaixaScreen";
+import FinanceiroScreen from "../screens/financeiro/FinanceiroScreen";
+import RelatoriosScreen from "../screens/financeiro/RelatoriosScreen";
 import NotificacoesScreen from "../screens/notificacoes/NotificacoesScreen";
 import OrcamentosScreen from "../screens/orcamentos/OrcamentosScreen";
 import PainelScreen from "../screens/painel/PainelScreen";
@@ -88,6 +91,9 @@ export default function AreaLogada() {
       {atual === "clientes" ? <ClientesScreen /> : null}
       {atual === "orcamentos" ? <OrcamentosScreen /> : null}
       {atual === "notificacoes" ? <NotificacoesScreen /> : null}
+      {atual === "financeiro" ? <FinanceiroScreen /> : null}
+      {atual === "caixa" ? <CaixaScreen /> : null}
+      {atual === "relatorios" ? <RelatoriosScreen /> : null}
       {atual === "estudios" ? <EstudiosScreen /> : null}
       {atual === "tatuadores" ? <TatuadoresScreen /> : null}
       {atual === "configuracoes" ? <ConfiguracoesScreen /> : null}
