@@ -1,13 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Botao, Carregando, Selo, Tela, Txt } from "../components/ui";
 import { NOME_PERFIL, PLANOS } from "../domain/acesso";
 import { NOME_ROTA, menuDoPerfil, rotaPermitida } from "../domain/navegacao";
 import type { Rota } from "../domain/navegacao";
+import AgendaScreen from "../screens/agenda/AgendaScreen";
+import ClientesScreen from "../screens/clientes/ClientesScreen";
 import ConfiguracoesScreen from "../screens/configuracoes/ConfiguracoesScreen";
 import EstudiosScreen from "../screens/estudios/EstudiosScreen";
+import NotificacoesScreen from "../screens/notificacoes/NotificacoesScreen";
+import OrcamentosScreen from "../screens/orcamentos/OrcamentosScreen";
 import PainelScreen from "../screens/painel/PainelScreen";
 import TatuadoresScreen from "../screens/tatuadores/TatuadoresScreen";
+import { aoMudarNotificacoes, contarNaoLidas } from "../services/notificacoesService";
 import { useApp } from "../store/AppStore";
 import { colors, radius, spacing } from "../theme";
 
@@ -15,6 +20,20 @@ import { colors, radius, spacing } from "../theme";
 export default function AreaLogada() {
   const { acesso, sair } = useApp();
   const [rota, setRota] = useState<Rota>("painel");
+  const [naoLidas, setNaoLidas] = useState(0);
+  const usuarioId = acesso?.usuarioId;
+  const temNotificacoes = acesso?.perfil === "ADMIN" || acesso?.perfil === "TATUADOR";
+
+  // Contador de notificações não lidas, atualizado em tempo real.
+  useEffect(() => {
+    if (!usuarioId || !temNotificacoes) return;
+    const atualizar = () => {
+      contarNaoLidas().then(setNaoLidas, () => undefined);
+    };
+    atualizar();
+    return aoMudarNotificacoes(usuarioId, atualizar);
+  }, [usuarioId, temNotificacoes]);
+
   if (!acesso?.perfil) return <Carregando />;
   const perfil = acesso.perfil;
   const atual = rotaPermitida(perfil, rota);
@@ -55,13 +74,20 @@ export default function AreaLogada() {
                 borderColor: ativo ? colors.primaryBorder : colors.border,
               }}
             >
-              <Text style={{ color: ativo ? colors.primary : colors.text2, fontWeight: "700" }}>{NOME_ROTA[r]}</Text>
+              <Text style={{ color: ativo ? colors.primary : colors.text2, fontWeight: "700" }}>
+                {NOME_ROTA[r]}
+                {r === "notificacoes" && naoLidas > 0 ? ` (${naoLidas})` : ""}
+              </Text>
             </Pressable>
           );
         })}
       </ScrollView>
 
       {atual === "painel" ? <PainelScreen /> : null}
+      {atual === "agenda" ? <AgendaScreen /> : null}
+      {atual === "clientes" ? <ClientesScreen /> : null}
+      {atual === "orcamentos" ? <OrcamentosScreen /> : null}
+      {atual === "notificacoes" ? <NotificacoesScreen /> : null}
       {atual === "estudios" ? <EstudiosScreen /> : null}
       {atual === "tatuadores" ? <TatuadoresScreen /> : null}
       {atual === "configuracoes" ? <ConfiguracoesScreen /> : null}

@@ -22,13 +22,16 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [ ] Foto de perfil (vai junto com os anexos na Etapa 4).
 - [ ] Convite por e-mail em vez de senha inicial definida pelo admin (exige SMTP próprio; o SMTP padrão do Supabase só envia 2 e-mails por hora).
 
-## Etapa 2 — operação do estúdio
+## Etapa 2 — operação do estúdio (pronta)
 
-1. Clientes: lista com busca (nome, telefone, CPF via `cliente_buscar_por_cpf`), ficha, documentos cifrados, excluir (anonimiza).
-2. Tatuadores: cadastro, comissão, cor da agenda, CPF cifrado.
-3. Agenda: dia por tatuador, criar/editar com aviso de conflito, mudar status.
-4. Orçamentos: tela do tatuador (enviar, corrigir, cancelar) e do admin (pendentes, aprovar, revisar, negar).
-5. Notificações em tempo real (Realtime na tabela `notificacao`).
+- [x] Clientes: busca por nome, telefone ou CPF (hash, sem decifrar), ficha com contato, endereço, WhatsApp, documentos cifrados (mostrar sob demanda, leitura no log), histórico de sessões e exclusão que anonimiza (LGPD). Trocar só o CPF não apaga o RG.
+- [x] Agenda: navegação por dia, criar/editar (ADMIN escolhe o tatuador; TATUADOR usa o próprio), conflito de horário barrado pelo banco com mensagem clara, concluir, faltou, cancelar, reabrir e remover.
+- [x] Orçamentos: TATUADOR envia, corrige após revisão e cancela; ADMIN aprova, pede revisão (com observação) ou nega (motivo opcional); filtros "pendentes" e "todos".
+- [x] Notificações em tempo real (Realtime com RLS), contador no menu, marcar uma ou todas como lidas.
+- [x] Testes: 15 de regras puras; `supabase/tests/etapa2_clientes_agenda.sql` (8 casos).
+- [ ] CPF do tatuador na tela de Tatuadores (a RPC `tatuador_definir_cpf` já existe).
+- [ ] Busca de endereço pelo CEP (ViaCEP), como na versão Java.
+- [ ] Seletor de data/hora nativo (hoje são campos de texto AAAA-MM-DD e HH:MM).
 
 ## Etapa 3 — dinheiro e relatórios
 

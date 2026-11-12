@@ -5,8 +5,10 @@ import { numeroOuNulo, problemaNaSenha } from "../src/utils/validation.ts";
 
 test("menu por perfil", () => {
   assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "configuracoes"]);
-  assert.deepEqual(menuDoPerfil("ADMIN"), ["painel", "tatuadores", "configuracoes"]);
-  assert.deepEqual(menuDoPerfil("TATUADOR"), ["painel", "configuracoes"]);
+  assert.deepEqual(menuDoPerfil("ADMIN"), [
+    "painel", "agenda", "clientes", "orcamentos", "tatuadores", "notificacoes", "configuracoes",
+  ]);
+  assert.deepEqual(menuDoPerfil("TATUADOR"), ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"]);
 });
 
 test("rota de outro perfil cai no painel", () => {

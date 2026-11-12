@@ -1,10 +1,22 @@
 import type { Perfil } from "./models";
 
 /** Telas acessíveis pelo menu. Cada perfil vê só as suas (o banco também confere). */
-export type Rota = "painel" | "estudios" | "tatuadores" | "configuracoes";
+export type Rota =
+  | "painel"
+  | "agenda"
+  | "clientes"
+  | "orcamentos"
+  | "notificacoes"
+  | "estudios"
+  | "tatuadores"
+  | "configuracoes";
 
 export const NOME_ROTA: Record<Rota, string> = {
   painel: "Painel",
+  agenda: "Agenda",
+  clientes: "Clientes",
+  orcamentos: "Orçamentos",
+  notificacoes: "Notificações",
   estudios: "Estúdios",
   tatuadores: "Tatuadores",
   configuracoes: "Configurações",
@@ -12,8 +24,8 @@ export const NOME_ROTA: Record<Rota, string> = {
 
 const MENU: Record<Perfil, Rota[]> = {
   SUPER_ADMIN: ["painel", "estudios", "configuracoes"],
-  ADMIN: ["painel", "tatuadores", "configuracoes"],
-  TATUADOR: ["painel", "configuracoes"],
+  ADMIN: ["painel", "agenda", "clientes", "orcamentos", "tatuadores", "notificacoes", "configuracoes"],
+  TATUADOR: ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"],
 };
 
 export function menuDoPerfil(perfil: Perfil): Rota[] {
