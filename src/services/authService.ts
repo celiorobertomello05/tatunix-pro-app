@@ -85,11 +85,9 @@ export async function fatorTotpVerificado(): Promise<string | null> {
 
 export interface CadastroTotp {
   fatorId: string;
-  /** SVG do QR code para o aplicativo autenticador. */
-  qrSvg: string;
   /** Chave para digitar no autenticador quando não der para ler o QR. */
   segredo: string;
-  /** Link otpauth:// que abre o autenticador direto no celular. */
+  /** Link otpauth://: vira o QR code na tela e abre o autenticador direto no celular. */
   uri: string;
 }
 
@@ -103,18 +101,11 @@ export async function iniciarCadastroTotp(): Promise<CadastroTotp> {
   }
   const { data, error } = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: "Tatunix Pro" });
   if (error) throw error;
-  return { fatorId: data.id, qrSvg: svgDoDataUri(data.totp.qr_code), segredo: data.totp.secret, uri: data.totp.uri };
+  return { fatorId: data.id, segredo: data.totp.secret, uri: data.totp.uri };
 }
 
 /** Confere o código de 6 dígitos; a sessão passa a ser aal2. */
 export async function verificarTotp(fatorId: string, codigo: string) {
   const { error } = await requireSupabase().auth.mfa.challengeAndVerify({ factorId: fatorId, code: codigo.trim() });
   if (error) throw error;
-}
-
-function svgDoDataUri(qr: string): string {
-  const virgula = qr.indexOf(",");
-  if (!qr.startsWith("data:") || virgula < 0) return qr;
-  const corpo = qr.slice(virgula + 1);
-  return qr.slice(0, virgula).endsWith(";base64") ? atob(corpo) : decodeURIComponent(corpo);
 }

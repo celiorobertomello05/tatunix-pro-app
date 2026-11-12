@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { SvgXml } from "react-native-svg";
+import { CodigoQr } from "../../components/CodigoQr";
 import { Aviso, Botao, BotaoPequeno, Carregando } from "../../components/ui";
 import * as auth from "../../services/authService";
 import type { CadastroTotp } from "../../services/authService";
@@ -128,7 +128,7 @@ export default function MfaScreen() {
           <View style={estilosAcesso.divisor} />
           <Passo numero={1} titulo="Escaneie o QR code no aplicativo autenticador">
             <View style={styles.qr}>
-              <SvgXml xml={cadastro.qrSvg} width={168} height={168} />
+              <CodigoQr valor={cadastro.uri} />
             </View>
             {Platform.OS !== "web" ? (
               <BotaoPequeno titulo="Abrir no autenticador deste celular" tom="primary" onPress={() => void Linking.openURL(cadastro.uri)} />
@@ -171,9 +171,10 @@ export default function MfaScreen() {
 const styles = StyleSheet.create({
   qr: {
     alignSelf: "center",
-    padding: spacing.md,
-    borderRadius: radius.md,
+    padding: spacing.xs,
+    borderRadius: radius.sm,
     backgroundColor: "#FFFFFF",
+    overflow: "hidden",
   },
   chave: {
     flexDirection: "row",
