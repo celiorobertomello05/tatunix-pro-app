@@ -13,6 +13,8 @@ export const env = {
   /** Chave PÚBLICA do Cloudflare Turnstile. Vazia = login sem CAPTCHA. */
   turnstileSiteKey: process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "",
   /** Domínio cadastrado no Turnstile, usado pela WebView no Android. */
+  /** Botão "Entrar com Google". Só ligue depois de configurar o provedor no Supabase (docs/plano.md, etapa 6). */
+  googleLogin: process.env.EXPO_PUBLIC_GOOGLE_LOGIN === "true",
   turnstileBaseUrl: process.env.EXPO_PUBLIC_TURNSTILE_BASE_URL?.trim() || "https://localhost",
 };
 

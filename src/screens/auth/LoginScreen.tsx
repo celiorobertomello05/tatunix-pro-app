@@ -7,12 +7,13 @@ import { useApp } from "../../store/AppStore";
 import { colors, spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { emailValido } from "../../utils/validation";
+import { env } from "../../config/env";
 import { CartaoAcesso } from "./CartaoAcesso";
 import PrivacidadeScreen from "./PrivacidadeScreen";
 
 /** Login com o mesmo visual da versão web: papel de parede de tatuagem e cartão central. */
 export default function LoginScreen() {
-  const { entrar } = useApp();
+  const { entrar, entrarComGoogle } = useApp();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
@@ -47,6 +48,18 @@ export default function LoginScreen() {
     }
   }
 
+  async function google() {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await entrarComGoogle();
+    } catch (e) {
+      setErro(mensagemAmigavel(e));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   if (privacidade) return <PrivacidadeScreen aoVoltar={() => setPrivacidade(false)} />;
 
   return (
@@ -77,6 +90,9 @@ export default function LoginScreen() {
         <Captcha key={tentativa} aoMudarToken={aoMudarToken} />
         {erro ? <Aviso texto={erro} /> : null}
         <Botao titulo="ENTRAR" onPress={() => void enviar()} carregando={enviando} />
+        {env.googleLogin ? (
+          <Botao titulo="Entrar com Google" variante="secundario" onPress={() => void google()} desabilitado={enviando} />
+        ) : null}
         <Pressable accessibilityRole="link" onPress={() => setPrivacidade(true)} style={{ alignSelf: "center", padding: spacing.xs }}>
           <Txt variante="legenda" cor={colors.text2}>
             Política de Privacidade

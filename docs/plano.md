@@ -75,7 +75,9 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 
 Faça o passo 3 **depois** do passo 2. Se o CAPTCHA for ligado no Supabase com o app sem a chave pública, ninguém consegue entrar.
 
-## Etapa 6 — login com Google (planejada)
+## Etapa 6 — login com Google (código pronto, desligado)
+
+> O código já está no app (`authService.entrarComGoogle`, botão no login). Ele fica **desligado** até `EXPO_PUBLIC_GOOGLE_LOGIN=true` no `.env`. Antes de ligar, faça a configuração abaixo no Google Cloud e no Supabase. O redirecionamento do app é `Linking.createURL("auth/callback")`: na web, `<site>/auth/callback`; no app instalado, `tatunixpro://auth/callback`; no Expo Go, o endereço `exp://…` mostrado pelo terminal.
 
 Objetivo: entrar com a conta Google **sem abrir cadastro**. Só entra quem já tem perfil no Tatunix, criado pelo estúdio ou pelo suporte, e o MFA continua obrigatório.
 

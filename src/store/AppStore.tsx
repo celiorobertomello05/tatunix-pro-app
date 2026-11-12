@@ -10,6 +10,7 @@ interface AppApi {
   /** Relê o acesso no servidor (após login, MFA ou mudança de sessão). */
   recarregar: () => Promise<void>;
   entrar: (email: string, senha: string, captchaToken?: string | null) => Promise<void>;
+  entrarComGoogle: () => Promise<void>;
   sair: () => Promise<void>;
 }
 
@@ -55,14 +56,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [recarregar],
   );
 
+  const entrarComGoogle = useCallback(async () => {
+    if (await auth.entrarComGoogle()) await recarregar();
+  }, [recarregar]);
+
   const sair = useCallback(async () => {
     await auth.sair();
     setAcesso(null);
   }, []);
 
   const value = useMemo<AppApi>(
-    () => ({ etapa: carregando ? "carregando" : etapaDoAcesso(acesso), acesso, recarregar, entrar, sair }),
-    [carregando, acesso, recarregar, entrar, sair],
+    () => ({ etapa: carregando ? "carregando" : etapaDoAcesso(acesso), acesso, recarregar, entrar, entrarComGoogle, sair }),
+    [carregando, acesso, recarregar, entrar, entrarComGoogle, sair],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

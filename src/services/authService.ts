@@ -1,7 +1,12 @@
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import type { MeuAcesso } from "../domain/models";
 import { requireSupabase, supabase } from "../lib/supabase";
 
 /** Autenticação pelo Supabase Auth. Senha e token nunca passam por outra camada. */
+
+// Na web, o login com Google abre numa janela; ao voltar, esta chamada fecha a janela e devolve o resultado.
+WebBrowser.maybeCompleteAuthSession();
 
 export function authDisponivel() {
   return Boolean(supabase);
@@ -14,6 +19,34 @@ export async function entrar(email: string, senha: string, captchaToken?: string
     options: captchaToken ? { captchaToken } : undefined,
   });
   if (error) throw error;
+}
+
+/**
+ * Login com Google (OAuth + PKCE). Fica desligado até EXPO_PUBLIC_GOOGLE_LOGIN=true.
+ * Não abre cadastro: com "Allow new users to sign up" desligado, só entra quem já tem
+ * conta com o mesmo e-mail (o Supabase liga a identidade Google à conta existente).
+ * O MFA continua obrigatório depois. Abre o Google numa janela (web) ou no navegador
+ * do sistema (Android), sem sair da página — assim a sessão só em memória da web não se perde.
+ * Devolve false se a pessoa desistir.
+ */
+export async function entrarComGoogle(): Promise<boolean> {
+  const db = requireSupabase();
+  const redirectTo = Linking.createURL("auth/callback");
+  const { data, error } = await db.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo, skipBrowserRedirect: true },
+  });
+  if (error || !data.url) throw error ?? new Error("OAuth indisponível");
+  const resultado = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (resultado.type !== "success") return false;
+  const url = new URL(resultado.url);
+  const erroOAuth = url.searchParams.get("error_description");
+  if (erroOAuth) throw new Error(erroOAuth);
+  const codigo = url.searchParams.get("code");
+  if (!codigo) throw new Error("Resposta de login inválida.");
+  const { error: erroTroca } = await db.auth.exchangeCodeForSession(codigo);
+  if (erroTroca) throw erroTroca;
+  return true;
 }
 
 export async function sair() {

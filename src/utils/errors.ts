@@ -26,6 +26,9 @@ export function mensagemAmigavel(erro: unknown): string {
   const regra = /REGRA:\s*(.+)/.exec(message);
   if (regra) return regra[1].trim();
   if (/invalid login credentials/i.test(message)) return "E-mail ou senha incorretos.";
+  if (/signups? not allowed|user not found|identity.*not.*(found|linked)/i.test(message)) {
+    return "Esta conta Google não tem acesso ao Tatunix Pro. Peça ao seu estúdio para cadastrar este e-mail.";
+  }
   if (/captcha/i.test(message)) return "Não foi possível confirmar que você não é um robô. Tente de novo.";
   if (/email not confirmed/i.test(message)) return "Confirme seu e-mail antes de entrar.";
   if (/rate limit|too many/i.test(message) || code === "over_request_rate_limit") {
