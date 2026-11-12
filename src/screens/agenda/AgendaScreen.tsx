@@ -62,6 +62,9 @@ export default function AgendaScreen() {
   }, [data]);
   useEffect(buscar, [buscar]);
 
+  /** Sessão concluída é registro financeiro: só o ADMIN reabre ou remove (o banco também trava). */
+  const podeMexerDepois = (s: Sessao) => admin || s.status !== "CONCLUIDO";
+
   async function executar(acao: () => Promise<unknown>, sucesso: string) {
     setAviso(null);
     try {
@@ -139,17 +142,21 @@ export default function AgendaScreen() {
                   onConfirm={() => void executar(() => agenda.mudarStatus(s.id, "CANCELADO"), "Sessão cancelada.")}
                 />
               </>
-            ) : (
+            ) : podeMexerDepois(s) ? (
               <BotaoPequeno
                 titulo="Voltar para agendado"
                 onPress={() => void executar(() => agenda.mudarStatus(s.id, "AGENDADO"), "Sessão reaberta.")}
               />
+            ) : null}
+            {podeMexerDepois(s) ? (
+              <BotaoConfirmar
+                titulo="Remover"
+                confirmacao="Remover da agenda?"
+                onConfirm={() => void executar(() => agenda.removerSessao(s.id), "Sessão removida.")}
+              />
+            ) : (
+              <Txt variante="legenda">Sessão concluída: só o dono do estúdio altera.</Txt>
             )}
-            <BotaoConfirmar
-              titulo="Remover"
-              confirmacao="Remover da agenda?"
-              onConfirm={() => void executar(() => agenda.removerSessao(s.id), "Sessão removida.")}
-            />
           </View>
           <AnexosRecolhiveis dono={{ tipo: "agendamento", id: s.id }} tipos={["REFERENCIA", "RESULTADO", "TERMO", "OUTRO"]} titulo="Fotos e arquivos da sessão" />
         </Cartao>
