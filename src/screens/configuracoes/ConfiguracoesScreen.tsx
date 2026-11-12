@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { Avatar } from "../../components/Avatar";
 import { Aviso, Botao, Campo, Carregando, Cartao, Txt } from "../../components/ui";
+import { escolherImagem, trocarFoto } from "../../services/arquivosService";
 import * as cadastros from "../../services/cadastrosService";
 import type { DadosEstudio } from "../../services/cadastrosService";
 import { useApp } from "../../store/AppStore";
@@ -13,10 +16,48 @@ export default function ConfiguracoesScreen() {
   return (
     <>
       <Txt variante="subtitulo">Configurações</Txt>
+      <MinhaFoto />
       <MeuNome />
       <MinhaSenha />
       {acesso?.perfil === "ADMIN" && acesso.estudioId ? <MeuEstudio estudioId={acesso.estudioId} /> : null}
     </>
+  );
+}
+
+function MinhaFoto() {
+  const { acesso, recarregar } = useApp();
+  const [msg, setMsg] = useState<{ texto: string; ok: boolean } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function escolher() {
+    if (!acesso?.usuarioId) return;
+    setMsg(null);
+    try {
+      const a = await escolherImagem();
+      if (!a) return;
+      setEnviando(true);
+      await trocarFoto(acesso.usuarioId, acesso.estudioId, acesso.fotoPath, a);
+      await recarregar();
+      setMsg({ texto: "Foto atualizada.", ok: true });
+    } catch (e) {
+      setMsg({ texto: mensagemAmigavel(e), ok: false });
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Cartao style={{ gap: spacing.md }}>
+      <Txt variante="rotulo">Minha foto</Txt>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
+        <Avatar nome={acesso?.nome ?? null} fotoPath={acesso?.fotoPath ?? null} tamanho={72} />
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <Txt variante="legenda">JPG, PNG, GIF ou WEBP, até 5 MB. Visível só para quem é do seu estúdio.</Txt>
+          <Botao titulo="Escolher foto" variante="secundario" onPress={() => void escolher()} carregando={enviando} />
+        </View>
+      </View>
+      {msg ? <Aviso texto={msg.texto} tom={msg.ok ? "success" : "danger"} /> : null}
+    </Cartao>
   );
 }
 

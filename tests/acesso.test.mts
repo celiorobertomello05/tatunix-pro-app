@@ -6,6 +6,7 @@ import { diasParaVencer, etapaDoAcesso, PLANOS } from "../src/domain/acesso.ts";
 const base = {
   usuarioId: "u1",
   nome: "Fulano",
+  fotoPath: null,
   perfil: "TATUADOR" as const,
   estudioId: "e1",
   estudioNome: "Estúdio",

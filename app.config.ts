@@ -9,7 +9,17 @@ const config: ExpoConfig = {
   userInterfaceStyle: "dark",
   backgroundColor: "#09090B",
   assetBundlePatterns: ["**/*"],
-  plugins: ["expo-secure-store"],
+  plugins: [
+    "expo-secure-store",
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "O Tatunix Pro usa suas fotos para anexar referências, resultados e a foto do perfil.",
+        cameraPermission: "O Tatunix Pro usa a câmera para fotografar referências, resultados e documentos.",
+        microphonePermission: false,
+      },
+    ],
+  ],
   android: {
     package: "br.com.tatunix.app",
     // Sem backup automático: a sessão no Keystore não deve ir para a nuvem do Google.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
+import { AnexosRecolhiveis } from "../../components/Anexos";
 import { Aviso, Botao, BotaoConfirmar, BotaoPequeno, Campo, Carregando, Cartao, Opcoes, Selo, Txt } from "../../components/ui";
 import type { StatusOrcamento } from "../../domain/models";
 import {
@@ -127,6 +128,12 @@ export default function OrcamentosScreen() {
           </Txt>
           {o.observacaoTatuador ? <Txt variante="legenda">Obs. do tatuador: {o.observacaoTatuador}</Txt> : null}
           {o.obsEstudio ? <Aviso tom={o.status === "NEGADO" ? "danger" : "info"} texto={`Estúdio: ${o.obsEstudio}`} /> : null}
+          <AnexosRecolhiveis
+            dono={{ tipo: "orcamento", id: o.id }}
+            tipos={["REFERENCIA"]}
+            titulo="Imagens de referência"
+            podeEnviar={!admin && tatuadorPodeAlterar(o.status)}
+          />
           {admin && estudioPodeDecidir(o.status) ? <DecisaoEstudio orcamento={o} executar={executar} /> : null}
           {!admin && tatuadorPodeAlterar(o.status) ? (
             <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>

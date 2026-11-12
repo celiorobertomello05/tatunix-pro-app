@@ -10,6 +10,10 @@ export type Rota =
   | "financeiro"
   | "caixa"
   | "relatorios"
+  | "estoque"
+  | "marketing"
+  | "avaliacoes"
+  | "auditoria"
   | "estudios"
   | "tatuadores"
   | "configuracoes";
@@ -23,13 +27,17 @@ export const NOME_ROTA: Record<Rota, string> = {
   financeiro: "Financeiro",
   caixa: "Caixa",
   relatorios: "Relatórios",
+  estoque: "Estoque",
+  marketing: "Marketing",
+  avaliacoes: "Avaliações",
+  auditoria: "Auditoria",
   estudios: "Estúdios",
   tatuadores: "Tatuadores",
   configuracoes: "Configurações",
 };
 
 const MENU: Record<Perfil, Rota[]> = {
-  SUPER_ADMIN: ["painel", "estudios", "configuracoes"],
+  SUPER_ADMIN: ["painel", "estudios", "auditoria", "configuracoes"],
   ADMIN: [
     "painel",
     "agenda",
@@ -38,11 +46,15 @@ const MENU: Record<Perfil, Rota[]> = {
     "financeiro",
     "caixa",
     "relatorios",
+    "estoque",
+    "marketing",
+    "avaliacoes",
     "tatuadores",
     "notificacoes",
+    "auditoria",
     "configuracoes",
   ],
-  TATUADOR: ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"],
+  TATUADOR: ["painel", "agenda", "clientes", "orcamentos", "avaliacoes", "notificacoes", "configuracoes"],
 };
 
 export function menuDoPerfil(perfil: Perfil): Rota[] {

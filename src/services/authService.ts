@@ -36,6 +36,7 @@ export function aoMudarSessao(callback: () => void) {
 interface MeuAcessoBruto {
   usuario_id: string | null;
   nome: string | null;
+  foto_path: string | null;
   perfil: MeuAcesso["perfil"];
   estudio_id: string | null;
   estudio_nome: string | null;
@@ -55,6 +56,7 @@ export async function carregarAcesso(): Promise<MeuAcesso | null> {
   return {
     usuarioId: a.usuario_id,
     nome: a.nome,
+    fotoPath: a.foto_path,
     perfil: a.perfil,
     estudioId: a.estudio_id,
     estudioNome: a.estudio_nome,

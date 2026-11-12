@@ -10,6 +10,7 @@ export type StatusOrcamento = "PENDENTE" | "CONTRAPROPOSTA" | "APROVADO" | "NEGA
 export interface MeuAcesso {
   usuarioId: string | null;
   nome: string | null;
+  fotoPath: string | null;
   perfil: Perfil | null;
   estudioId: string | null;
   estudioNome: string | null;

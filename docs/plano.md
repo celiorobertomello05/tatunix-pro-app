@@ -42,13 +42,17 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [x] Testes: 17 de regras puras; `supabase/tests/etapa3_financeiro.sql` (13 casos).
 - [ ] Exportar relatório (PDF/CSV).
 
-## Etapa 4 — apoio
+## Etapa 4 — apoio (pronta)
 
-1. Anexos e foto de perfil (Storage privado, URLs assinadas, só imagem/PDF, 10 MB).
-2. Estoque com alertas de mínimo.
-3. Avaliações e ranking.
-4. Marketing: aniversariantes, sem retorno, retenção, link de WhatsApp.
-5. Painel do SUPER_ADMIN: criar/editar/bloquear estúdio, renovar licença, ver log de auditoria.
+- [x] Anexos (Storage privado, URLs assinadas de 5 min, só imagem raster ou PDF, 10 MB, nome UUID): documentos e termos na ficha do cliente; fotos e arquivos da sessão na agenda; imagem de referência no orçamento (só o tatuador dono, com o orçamento em aberto). Upload que falha no registro apaga o arquivo.
+- [x] Foto de perfil (5 MB, sem SVG) em Configurações e no cabeçalho; visível só para o mesmo estúdio.
+- [x] Estoque (ADMIN): cadastro, ajuste rápido de quantidade, alerta e filtro "para repor", valor em estoque.
+- [x] Avaliações: ADMIN avalia sessões concluídas (1 por sessão, nota 1–5) e remove; ranking agregado para ADMIN e TATUADOR; o tatuador vê as próprias.
+- [x] Marketing (ADMIN): aniversariantes do mês, clientes sem retorno (3/6/12 meses), retenção, atalho de WhatsApp.
+- [x] Log de auditoria: SUPER_ADMIN vê tudo; ADMIN vê o do estúdio (só nomes de campos).
+- [x] Testes: 19 de regras puras; `supabase/tests/etapa4_apoio.sql` (17 casos).
+- [ ] Câmera direta para fotos do resultado (hoje: galeria ou arquivo).
+- [ ] Limpeza periódica de arquivos de anexos removidos (registro inativo) no Storage.
 
 ## Etapa 5 — pendências de segurança operacionais
 

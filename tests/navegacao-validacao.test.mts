@@ -4,12 +4,15 @@ import { menuDoPerfil, rotaPermitida } from "../src/domain/navegacao.ts";
 import { numeroOuNulo, problemaNaSenha } from "../src/utils/validation.ts";
 
 test("menu por perfil", () => {
-  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "configuracoes"]);
+  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "auditoria", "configuracoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
     "painel", "agenda", "clientes", "orcamentos", "financeiro", "caixa", "relatorios",
-    "tatuadores", "notificacoes", "configuracoes",
+    "estoque", "marketing", "avaliacoes", "tatuadores", "notificacoes", "auditoria", "configuracoes",
   ]);
-  assert.deepEqual(menuDoPerfil("TATUADOR"), ["painel", "agenda", "clientes", "orcamentos", "notificacoes", "configuracoes"]);
+  assert.deepEqual(menuDoPerfil("TATUADOR"), [
+    "painel", "agenda", "clientes", "orcamentos", "avaliacoes", "notificacoes", "configuracoes",
+  ]);
+  assert.equal(rotaPermitida("TATUADOR", "estoque"), "painel");
 });
 
 test("rota de outro perfil cai no painel", () => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
+import { AnexosRecolhiveis } from "../../components/Anexos";
 import {
   Aviso,
   Botao,
@@ -150,6 +151,7 @@ export default function AgendaScreen() {
               onConfirm={() => void executar(() => agenda.removerSessao(s.id), "Sessão removida.")}
             />
           </View>
+          <AnexosRecolhiveis dono={{ tipo: "agendamento", id: s.id }} tipos={["REFERENCIA", "RESULTADO", "TERMO", "OUTRO"]} titulo="Fotos e arquivos da sessão" />
         </Cartao>
       ))}
     </>

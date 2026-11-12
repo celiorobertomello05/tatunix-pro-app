@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { Avatar } from "../components/Avatar";
 import { Botao, Carregando, Selo, Tela, Txt } from "../components/ui";
 import { NOME_PERFIL, PLANOS } from "../domain/acesso";
 import { NOME_ROTA, menuDoPerfil, rotaPermitida } from "../domain/navegacao";
 import type { Rota } from "../domain/navegacao";
 import AgendaScreen from "../screens/agenda/AgendaScreen";
+import AuditoriaScreen from "../screens/apoio/AuditoriaScreen";
+import AvaliacoesScreen from "../screens/apoio/AvaliacoesScreen";
+import EstoqueScreen from "../screens/apoio/EstoqueScreen";
+import MarketingScreen from "../screens/apoio/MarketingScreen";
 import ClientesScreen from "../screens/clientes/ClientesScreen";
 import ConfiguracoesScreen from "../screens/configuracoes/ConfiguracoesScreen";
 import EstudiosScreen from "../screens/estudios/EstudiosScreen";
@@ -44,6 +49,8 @@ export default function AreaLogada() {
   return (
     <Tela>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, flexWrap: "wrap" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, flexShrink: 1 }}>
+        <Avatar nome={acesso.nome} fotoPath={acesso.fotoPath} tamanho={48} />
         <View style={{ gap: spacing.xs, flexShrink: 1 }}>
           <Txt variante="titulo">
             Tatunix <Txt variante="titulo" cor={colors.primary}>Pro</Txt>
@@ -53,6 +60,7 @@ export default function AreaLogada() {
             {acesso.estudioNome ? <Selo texto={acesso.estudioNome} /> : null}
             {acesso.tier ? <Selo texto={`Plano ${PLANOS[acesso.tier].nome}`} tom="info" /> : null}
           </View>
+        </View>
         </View>
         <View style={{ minWidth: 110 }}>
           <Botao titulo="Sair" variante="secundario" onPress={() => void sair()} />
@@ -94,6 +102,10 @@ export default function AreaLogada() {
       {atual === "financeiro" ? <FinanceiroScreen /> : null}
       {atual === "caixa" ? <CaixaScreen /> : null}
       {atual === "relatorios" ? <RelatoriosScreen /> : null}
+      {atual === "estoque" ? <EstoqueScreen /> : null}
+      {atual === "marketing" ? <MarketingScreen /> : null}
+      {atual === "avaliacoes" ? <AvaliacoesScreen /> : null}
+      {atual === "auditoria" ? <AuditoriaScreen /> : null}
       {atual === "estudios" ? <EstudiosScreen /> : null}
       {atual === "tatuadores" ? <TatuadoresScreen /> : null}
       {atual === "configuracoes" ? <ConfiguracoesScreen /> : null}

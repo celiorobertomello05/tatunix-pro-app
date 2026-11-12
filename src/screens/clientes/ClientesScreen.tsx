@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
+import { Anexos } from "../../components/Anexos";
 import {
   Aviso,
   Botao,
@@ -175,6 +176,11 @@ function FichaCliente({ cliente, aoVoltar }: { cliente: Cliente | null; aoVoltar
         {erro ? <Aviso texto={erro} /> : null}
         <Botao titulo="Salvar" onPress={() => void salvar()} carregando={enviando} />
       </Cartao>
+      {cliente ? (
+        <Cartao>
+          <Anexos dono={{ tipo: "cliente", id: cliente.id }} tipos={["TERMO", "OUTRO"]} titulo="Documentos e termos" />
+        </Cartao>
+      ) : null}
       {cliente ? <Historico clienteId={cliente.id} /> : null}
       {cliente ? (
         <Cartao>
