@@ -60,7 +60,7 @@ export default function RelatoriosScreen() {
 
   return (
     <>
-      <Txt variante="subtitulo">Relatórios</Txt>
+      <Txt variante="pagina">Relatórios</Txt>
       <Cartao style={{ gap: spacing.md }}>
         <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
           <BotaoPequeno titulo="Este mês" onPress={() => { const l = limitesDoMes(mesAtual); periodo(l.inicio, l.fim); }} />

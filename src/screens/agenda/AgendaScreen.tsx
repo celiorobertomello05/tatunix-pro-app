@@ -33,6 +33,7 @@ import { colors, spacing } from "../../theme";
 import type { Tom } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { formatarMoeda, numeroOuNulo } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 const TOM_STATUS: Record<StatusAgendamento, Tom> = {
   AGENDADO: "info",
@@ -47,8 +48,7 @@ export default function AgendaScreen() {
   const admin = acesso?.perfil === "ADMIN";
   const [data, setData] = useState(hojeSP());
   const [sessoes, setSessoes] = useState<Sessao[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const { erro, setErro, aviso, setAviso, executar: executarAcao } = useMensagens();
   const [editando, setEditando] = useState<Sessao | "nova" | null>(null);
 
   const buscar = useCallback(() => {
@@ -59,22 +59,13 @@ export default function AgendaScreen() {
       },
       (e) => setErro(mensagemAmigavel(e)),
     );
-  }, [data]);
+  }, [data, setErro]);
   useEffect(buscar, [buscar]);
 
   /** Sessão concluída é registro financeiro: só o ADMIN reabre ou remove (o banco também trava). */
   const podeMexerDepois = (s: Sessao) => admin || s.status !== "CONCLUIDO";
 
-  async function executar(acao: () => Promise<unknown>, sucesso: string) {
-    setAviso(null);
-    try {
-      await acao();
-      setAviso(sucesso);
-      buscar();
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   if (editando) {
     return (
@@ -95,7 +86,7 @@ export default function AgendaScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">{admin ? "Agenda do estúdio" : "Minha agenda"}</Txt>
+        <Txt variante="pagina">{admin ? "Agenda do estúdio" : "Minha agenda"}</Txt>
         <View style={{ minWidth: 160 }}>
           <Botao titulo="Nova sessão" onPress={() => setEditando("nova")} />
         </View>

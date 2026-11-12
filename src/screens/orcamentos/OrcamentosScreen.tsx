@@ -17,6 +17,7 @@ import { colors, spacing } from "../../theme";
 import type { Tom } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { formatarData, formatarMoeda, numeroOuNulo } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 const TOM: Record<StatusOrcamento, Tom> = {
   PENDENTE: "warning",
@@ -34,8 +35,7 @@ export default function OrcamentosScreen() {
   const admin = acesso?.perfil === "ADMIN";
   const [lista, setLista] = useState<Orcamento[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>("acao");
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const { erro, setErro, aviso, executar: executarAcao } = useMensagens();
   const [editando, setEditando] = useState<Orcamento | "novo" | null>(null);
 
   const buscar = useCallback(() => {
@@ -46,21 +46,10 @@ export default function OrcamentosScreen() {
       },
       (e) => setErro(mensagemAmigavel(e)),
     );
-  }, []);
+  }, [setErro]);
   useEffect(buscar, [buscar]);
 
-  async function executar(acao: () => Promise<unknown>, sucesso: string) {
-    setAviso(null);
-    try {
-      await acao();
-      setAviso(sucesso);
-      buscar();
-      return true;
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-      return false;
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   if (editando) {
     const existente = editando === "novo" ? null : editando;
@@ -85,7 +74,7 @@ export default function OrcamentosScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">{admin ? "Orçamentos" : "Meus orçamentos"}</Txt>
+        <Txt variante="pagina">{admin ? "Orçamentos" : "Meus orçamentos"}</Txt>
         {!admin ? (
           <View style={{ minWidth: 170 }}>
             <Botao titulo="Novo orçamento" onPress={() => setEditando("novo")} />

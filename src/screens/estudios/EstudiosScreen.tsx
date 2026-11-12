@@ -21,6 +21,7 @@ import { colors, spacing } from "../../theme";
 import type { Tom } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { emailValido, formatarData, problemaNaSenha } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 const OPCOES_TIER = (Object.keys(PLANOS) as Tier[]).map((t) => ({
   valor: t,
@@ -36,26 +37,15 @@ const OPCOES_PERIODO: { valor: Periodicidade; texto: string }[] = [
 /** SUPER_ADMIN: cadastra estúdios (com o admin), renova licença, muda plano, bloqueia e reseta senha. */
 export default function EstudiosScreen() {
   const [estudios, setEstudios] = useState<EstudioResumo[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const { erro, setErro, aviso, setAviso, executar: executarAcao } = useMensagens();
   const [criando, setCriando] = useState(false);
 
   const buscar = useCallback(() => {
     listarEstudios().then(setEstudios, (e) => setErro(mensagemAmigavel(e)));
-  }, []);
+  }, [setErro]);
   useEffect(buscar, [buscar]);
 
-  async function executar(acao: () => Promise<unknown>, sucesso: string) {
-    setErro(null);
-    setAviso(null);
-    try {
-      await acao();
-      setAviso(sucesso);
-      buscar();
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   if (!estudios && !erro) return <Carregando />;
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -63,7 +53,7 @@ export default function EstudiosScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">Estúdios</Txt>
+        <Txt variante="pagina">Estúdios</Txt>
         {!criando ? (
           <View style={{ minWidth: 160 }}>
             <Botao titulo="Novo estúdio" onPress={() => setCriando(true)} />
@@ -123,7 +113,7 @@ function DetalhesEstudio({
   executar,
 }: {
   estudio: EstudioResumo;
-  executar: (acao: () => Promise<unknown>, sucesso: string) => Promise<void>;
+  executar: (acao: () => Promise<unknown>, sucesso: string) => Promise<boolean>;
 }) {
   const [aberto, setAberto] = useState(false);
   const [tier, setTier] = useState<Tier>(estudio.tier);

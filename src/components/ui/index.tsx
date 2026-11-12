@@ -42,7 +42,8 @@ export function Tela({
   return fundo ? <Fundo imagem={fundo}>{corpo}</Fundo> : corpo;
 }
 
-type Variante = "titulo" | "subtitulo" | "corpo" | "rotulo" | "legenda" | "numero";
+/** "pagina" = título de cada tela (24px, como na versão web). */
+type Variante = "titulo" | "pagina" | "subtitulo" | "corpo" | "rotulo" | "legenda" | "numero";
 
 export function Txt({
   children,
@@ -264,6 +265,7 @@ const styles = StyleSheet.create({
   conteudo: { width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg },
   titulo: { color: colors.text, fontSize: 26, fontFamily: fonts.extrabold },
   tituloPagina: { color: colors.text, fontSize: 24, fontFamily: fonts.bold, letterSpacing: -0.3 },
+  pagina: { color: colors.text, fontSize: 24, fontFamily: fonts.bold, letterSpacing: -0.3 },
   subtitulo: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
   corpo: { color: colors.text2, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
   rotulo: { color: colors.text2, fontSize: 13, fontFamily: fonts.medium },

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Avatar } from "../../components/Avatar";
 import { Aviso, Carregando, Cartao, Indicador, Selo, TituloPagina, Txt } from "../../components/ui";
 import { NOME_STATUS_AGENDA, hojeSP } from "../../domain/agenda";
@@ -14,6 +14,9 @@ import { colors, fonts, spacing } from "../../theme";
 import type { Tom } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { formatarData, formatarHora, formatarMoeda } from "../../utils/validation";
+
+/** Abaixo desta largura as tabelas escondem as colunas secundárias. */
+const LARGURA_TABELA_COMPLETA = 700;
 
 /** Dashboard: o conteúdo muda conforme o perfil; os dados já chegam filtrados pelo RLS. */
 export default function PainelScreen() {
@@ -73,8 +76,8 @@ function PainelPlataforma() {
           const dias = diasParaVencer(e.dataVencimento, hoje);
           const tom: Tom = !e.ativo || (dias !== null && dias < 0) ? "danger" : dias !== null && dias <= 7 ? "warning" : "success";
           return (
-            <View key={e.id} style={styles.linha}>
-              <Text style={[styles.celulaForte, { flex: 2 }]}>{e.nome}</Text>
+            <View key={e.id} style={[styles.linha, { flexWrap: "wrap" }]}>
+              <Text style={[styles.celulaForte, { flex: 2, minWidth: 160 }]}>{e.nome}</Text>
               <View style={{ flex: 1 }}>
                 <Selo texto={PLANOS[e.tier].nome} tom="info" />
               </View>
@@ -110,6 +113,7 @@ const TOM_STATUS: Record<SessaoDoDia["status"], Tom> = {
 
 function PainelEstudio({ acesso }: { acesso: MeuAcesso }) {
   const admin = acesso.perfil === "ADMIN";
+  const completa = useWindowDimensions().width >= LARGURA_TABELA_COMPLETA;
   const [dados, setDados] = useState<DadosEstudio | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -166,7 +170,7 @@ function PainelEstudio({ acesso }: { acesso: MeuAcesso }) {
         <View style={[styles.linha, styles.cabecalho]}>
           <Text style={[styles.th, { width: 70 }]}>HORÁRIO</Text>
           <Text style={[styles.th, { flex: 2 }]}>CLIENTE</Text>
-          {admin ? <Text style={[styles.th, { flex: 1.5 }]}>PROFISSIONAL</Text> : null}
+          {admin && completa ? <Text style={[styles.th, { flex: 1.5 }]}>PROFISSIONAL</Text> : null}
           <Text style={[styles.th, { flex: 1 }]}>STATUS</Text>
           <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>VALOR</Text>
         </View>
@@ -174,10 +178,13 @@ function PainelEstudio({ acesso }: { acesso: MeuAcesso }) {
         {sessoes.map((s) => (
           <View key={s.id} style={styles.linha}>
             <Text style={[styles.hora, { width: 70 }]}>{formatarHora(s.inicio)}</Text>
-            <Text style={[styles.celulaForte, { flex: 2 }]} numberOfLines={1}>
-              {s.clienteNome}
-            </Text>
-            {admin ? (
+            <View style={{ flex: 2 }}>
+              <Text style={styles.celulaForte} numberOfLines={1}>
+                {s.clienteNome}
+              </Text>
+              {admin && !completa ? <Text style={styles.celula}>{s.tatuadorNome}</Text> : null}
+            </View>
+            {admin && completa ? (
               <View style={{ flex: 1.5, flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
                 <View style={[styles.bolinha, { backgroundColor: s.corAgenda ?? colors.primary }]}>
                   <Text style={styles.bolinhaTexto}>{s.tatuadorNome.charAt(0)}</Text>
@@ -200,8 +207,8 @@ function PainelEstudio({ acesso }: { acesso: MeuAcesso }) {
           <Txt variante="subtitulo">Painel de Tatuadores (a pagar no mês)</Txt>
           <View style={[styles.linha, styles.cabecalho]}>
             <Text style={[styles.th, { flex: 2 }]}>TATUADOR</Text>
-            <Text style={[styles.th, { flex: 1 }]}>SESSÕES</Text>
-            <Text style={[styles.th, { flex: 1 }]}>BRUTO</Text>
+            {completa ? <Text style={[styles.th, { flex: 1 }]}>SESSÕES</Text> : null}
+            {completa ? <Text style={[styles.th, { flex: 1 }]}>BRUTO</Text> : null}
             <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>COMISSÃO</Text>
           </View>
           {comissoes.length === 0 ? <Txt>Nenhuma sessão concluída neste mês.</Txt> : null}
@@ -211,8 +218,8 @@ function PainelEstudio({ acesso }: { acesso: MeuAcesso }) {
                 <Avatar nome={c.nome} fotoPath={null} tamanho={28} />
                 <Text style={styles.celula}>{c.nome}</Text>
               </View>
-              <Text style={[styles.celula, { flex: 1 }]}>{c.sessoes}</Text>
-              <Text style={[styles.celula, { flex: 1 }]}>{formatarMoeda(c.bruto)}</Text>
+              {completa ? <Text style={[styles.celula, { flex: 1 }]}>{c.sessoes}</Text> : null}
+              {completa ? <Text style={[styles.celula, { flex: 1 }]}>{formatarMoeda(c.bruto)}</Text> : null}
               <Text style={[styles.celula, { flex: 1, textAlign: "right", color: colors.primary, fontFamily: fonts.semibold }]}>
                 {formatarMoeda(c.comissao)}
               </Text>

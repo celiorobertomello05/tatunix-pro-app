@@ -48,7 +48,7 @@ export default function FinanceiroScreen() {
 
   return (
     <>
-      <Txt variante="subtitulo">Financeiro</Txt>
+      <Txt variante="pagina">Financeiro</Txt>
       <SeletorMes mes={mes} aoMudar={setMes} atual={atual} />
       {erro ? <Aviso texto={erro} /> : null}
       {!dados && !erro ? <Carregando /> : null}

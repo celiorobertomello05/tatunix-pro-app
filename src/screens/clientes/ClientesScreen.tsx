@@ -61,7 +61,7 @@ export default function ClientesScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">Clientes</Txt>
+        <Txt variante="pagina">Clientes</Txt>
         <View style={{ minWidth: 160 }}>
           <Botao titulo="Novo cliente" onPress={() => setAberto("novo")} />
         </View>

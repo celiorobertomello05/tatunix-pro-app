@@ -37,7 +37,7 @@ export default function NotificacoesScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">Notificações</Txt>
+        <Txt variante="pagina">Notificações</Txt>
         {naoLidas > 0 ? (
           <BotaoPequeno titulo="Marcar todas como lidas" onPress={() => void marcar(notificacoes.marcarTodasComoLidas)} />
         ) : null}

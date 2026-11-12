@@ -8,6 +8,7 @@ import { useApp } from "../../store/AppStore";
 import { colors, spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { formatarData } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 const estrelas = (n: number) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
 
@@ -22,8 +23,7 @@ export default function AvaliacoesScreen() {
   const { acesso } = useApp();
   const admin = acesso?.perfil === "ADMIN";
   const [dados, setDados] = useState<Dados | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const { erro, setErro, aviso, executar: executarAcao } = useMensagens();
 
   const buscar = useCallback(() => {
     Promise.all([apoio.listarAvaliacoes(), apoio.rankingAvaliacoes(), admin ? apoio.sessoesAvaliaveis() : Promise.resolve([])]).then(
@@ -33,19 +33,10 @@ export default function AvaliacoesScreen() {
       },
       (e) => setErro(mensagemAmigavel(e)),
     );
-  }, [admin]);
+  }, [admin, setErro]);
   useEffect(buscar, [buscar]);
 
-  async function executar(acao: () => Promise<unknown>, sucesso: string) {
-    setAviso(null);
-    try {
-      await acao();
-      setAviso(sucesso);
-      buscar();
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   if (!dados && !erro) return <Carregando />;
   const lista = dados?.avaliacoes ?? [];
@@ -53,7 +44,7 @@ export default function AvaliacoesScreen() {
 
   return (
     <>
-      <Txt variante="subtitulo">{admin ? "Avaliações" : "Minhas avaliações"}</Txt>
+      <Txt variante="pagina">{admin ? "Avaliações" : "Minhas avaliações"}</Txt>
       {aviso ? <Aviso texto={aviso} tom="success" /> : null}
       {erro ? <Aviso texto={erro} /> : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
@@ -121,7 +112,7 @@ export default function AvaliacoesScreen() {
   );
 }
 
-function NovaAvaliacao({ sessao, aoSalvar }: { sessao: SessaoAvaliavel; aoSalvar: (nota: number, comentario: string) => Promise<void> }) {
+function NovaAvaliacao({ sessao, aoSalvar }: { sessao: SessaoAvaliavel; aoSalvar: (nota: number, comentario: string) => Promise<unknown> }) {
   const [aberta, setAberta] = useState(false);
   const [nota, setNota] = useState("5");
   const [comentario, setComentario] = useState("");

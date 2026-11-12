@@ -32,7 +32,7 @@ export default function MarketingScreen() {
 
   return (
     <>
-      <Txt variante="subtitulo">Marketing</Txt>
+      <Txt variante="pagina">Marketing</Txt>
       {erro ? <Aviso texto={erro} /> : null}
       {!dados && !erro ? <Carregando /> : null}
       {dados ? (

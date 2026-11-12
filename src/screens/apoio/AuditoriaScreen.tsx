@@ -42,7 +42,7 @@ export default function AuditoriaScreen() {
 
   return (
     <>
-      <Txt variante="subtitulo">Log de auditoria</Txt>
+      <Txt variante="pagina">Log de auditoria</Txt>
       <Txt variante="legenda">
         {acesso?.perfil === "SUPER_ADMIN" ? "Todas as ações sensíveis da plataforma." : "Ações sensíveis no seu estúdio."} Últimos 200
         registros; mostra só os nomes dos campos alterados, nunca os valores.

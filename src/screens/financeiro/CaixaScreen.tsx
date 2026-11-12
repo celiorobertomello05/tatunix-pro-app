@@ -51,7 +51,7 @@ export default function CaixaScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">Caixa</Txt>
+        <Txt variante="pagina">Caixa</Txt>
         {!lancando ? (
           <View style={{ minWidth: 170 }}>
             <Botao titulo="Novo lançamento" onPress={() => setLancando(true)} />

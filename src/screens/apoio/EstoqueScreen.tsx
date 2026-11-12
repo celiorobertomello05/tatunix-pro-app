@@ -6,6 +6,7 @@ import type { ItemEstoque } from "../../services/apoioService";
 import { colors, spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { formatarMoeda, numeroOuNulo } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 type Filtro = "todos" | "repor";
 
@@ -13,7 +14,7 @@ type Filtro = "todos" | "repor";
 export default function EstoqueScreen() {
   const [itens, setItens] = useState<ItemEstoque[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>("todos");
-  const [erro, setErro] = useState<string | null>(null);
+  const { erro, setErro, executar: executarAcao } = useMensagens();
   const [editando, setEditando] = useState<ItemEstoque | "novo" | null>(null);
 
   const buscar = useCallback(() => {
@@ -24,19 +25,10 @@ export default function EstoqueScreen() {
       },
       (e) => setErro(mensagemAmigavel(e)),
     );
-  }, []);
+  }, [setErro]);
   useEffect(buscar, [buscar]);
 
-  async function executar(acao: () => Promise<unknown>) {
-    try {
-      await acao();
-      buscar();
-      return true;
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-      return false;
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   const repor = (itens ?? []).filter(apoio.abaixoDoMinimo);
   const visiveis = filtro === "repor" ? repor : (itens ?? []);
@@ -45,7 +37,7 @@ export default function EstoqueScreen() {
   return (
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
-        <Txt variante="subtitulo">Estoque</Txt>
+        <Txt variante="pagina">Estoque</Txt>
         {!editando ? (
           <View style={{ minWidth: 150 }}>
             <Botao titulo="Novo item" onPress={() => setEditando("novo")} />

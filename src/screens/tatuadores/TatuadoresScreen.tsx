@@ -18,34 +18,22 @@ import * as contas from "../../services/contasService";
 import { colors, spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { emailValido, numeroOuNulo, problemaNaSenha } from "../../utils/validation";
+import { useMensagens } from "../../hooks/useMensagens";
 
 const CORES = ["#D4A548", "#EF4444", "#3B82F6", "#22C55E", "#A855F7", "#F97316", "#14B8A6", "#EC4899"];
 
 /** ADMIN: cadastro de tatuadores, comissão, cor na agenda e acesso ao sistema. */
 export default function TatuadoresScreen() {
   const [lista, setLista] = useState<Tatuador[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const { erro, setErro, aviso, executar: executarAcao } = useMensagens();
   const [editando, setEditando] = useState<Tatuador | "novo" | null>(null);
 
   const buscar = useCallback(() => {
     cadastros.listarTatuadores().then(setLista, (e) => setErro(mensagemAmigavel(e)));
-  }, []);
+  }, [setErro]);
   useEffect(buscar, [buscar]);
 
-  async function executar(acao: () => Promise<unknown>, sucesso: string) {
-    setErro(null);
-    setAviso(null);
-    try {
-      await acao();
-      setAviso(sucesso);
-      buscar();
-      return true;
-    } catch (e) {
-      setErro(mensagemAmigavel(e));
-      return false;
-    }
-  }
+  const executar = (acao: () => Promise<unknown>, sucesso?: string) => executarAcao(acao, sucesso, buscar);
 
   if (!lista && !erro) return <Carregando />;
   const ativos = (lista ?? []).filter((t) => t.ativo).length;
@@ -54,7 +42,7 @@ export default function TatuadoresScreen() {
     <>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: spacing.md }}>
         <View>
-          <Txt variante="subtitulo">Tatuadores</Txt>
+          <Txt variante="pagina">Profissionais</Txt>
           <Txt variante="legenda">{ativos} ativo(s)</Txt>
         </View>
         {!editando ? (

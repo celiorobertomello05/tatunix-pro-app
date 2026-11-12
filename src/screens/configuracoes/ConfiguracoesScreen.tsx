@@ -15,7 +15,7 @@ export default function ConfiguracoesScreen() {
   const { acesso } = useApp();
   return (
     <>
-      <Txt variante="subtitulo">Configurações</Txt>
+      <Txt variante="pagina">Configurações</Txt>
       <MinhaFoto />
       <MeuNome />
       <MinhaSenha />
