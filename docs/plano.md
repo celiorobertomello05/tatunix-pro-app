@@ -74,3 +74,35 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 4. Reinicie o app (`pnpm dev`). O login passa a exigir o desafio.
 
 Faça o passo 3 **depois** do passo 2. Se o CAPTCHA for ligado no Supabase com o app sem a chave pública, ninguém consegue entrar.
+
+## Etapa 6 — login com Google (planejada)
+
+Objetivo: entrar com a conta Google **sem abrir cadastro**. Só entra quem já tem perfil no Tatunix, criado pelo estúdio ou pelo suporte, e o MFA continua obrigatório.
+
+### Como vai funcionar
+
+1. O dono cria o acesso do tatuador como hoje, com o mesmo e-mail da conta Google dele.
+2. A pessoa toca em **"Entrar com Google"**. O Supabase confere o Google e, como o e-mail já existe e está confirmado, liga a identidade Google à conta existente (*identity linking* automático).
+3. Com o cadastro aberto desligado, um e-mail Google **sem** conta prévia é recusado pelo próprio Supabase. Mesmo que passasse, não teria `perfil_usuario`, e o RLS não entrega nada (tela "Acesso indisponível").
+4. Depois do Google, a tela de verificação em duas etapas aparece igual. O Google não substitui o TOTP do Tatunix.
+
+### Passos de configuração (fora do código)
+
+- Google Cloud Console → credenciais OAuth:
+  - cliente **Web**, com a URL de callback do Supabase (`https://<projeto>.supabase.co/auth/v1/callback`);
+  - cliente **Android**, com o pacote `br.com.tatunix.app` e o SHA-1 da chave do EAS.
+- Supabase → Authentication → Providers → Google: Client ID e Client Secret. O **secret** fica só no Supabase.
+- Supabase → Authentication → URL Configuration: em Redirect URLs, o site web e `tatunixpro://auth/callback` para o app.
+
+### Mudanças no código
+
+- `authService.entrarComGoogle()`:
+  - na web, `signInWithOAuth({ provider: "google", options: { redirectTo } })`;
+  - no Android, `expo-web-browser` + `exchangeCodeForSession`, com PKCE, como no SOS Estudante (`authRedirectUrl`).
+- `LoginScreen`: botão "Entrar com Google" abaixo do ENTRAR, visível só se `EXPO_PUBLIC_GOOGLE_LOGIN=true`.
+- Testes: conta Google sem perfil é recusada; conta com perfil continua exigindo `aal2`.
+
+### Riscos e cuidados
+
+- Contas Google sem verificação em duas etapas: por isso o TOTP do Tatunix continua obrigatório.
+- E-mail da conta Google diferente do cadastrado: o login não liga as contas. O dono corrige o e-mail do acesso, ou a pessoa usa e-mail e senha.

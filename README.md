@@ -71,6 +71,7 @@ pnpm test
 
 Índice completo em [docs/README.md](docs/README.md):
 
+- [Guia de manutenção](docs/guia-manutencao.md) — comece por aqui
 - [Arquitetura](docs/arquitetura.md)
 - [API (tabelas, funções, Edge Function, Storage)](docs/api.md)
 - [Telas por perfil](docs/telas.md)
@@ -79,6 +80,7 @@ pnpm test
 - [Backups](docs/backups.md)
 - [Mapeamento da versão Java](docs/mapeamento-features.md)
 - [Plano das etapas](docs/plano.md)
+- [Auditoria de segurança](docs/auditoria-seguranca.md)
 - [Segurança](SECURITY.md)
 
 O visual segue a versão web (Java): preto e dourado, fonte Inter, papéis de parede de tatuagem e barra lateral com o grupo "Gestão".
