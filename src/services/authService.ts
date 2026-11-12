@@ -89,6 +89,8 @@ export interface CadastroTotp {
   qrSvg: string;
   /** Chave para digitar no autenticador quando não der para ler o QR. */
   segredo: string;
+  /** Link otpauth:// que abre o autenticador direto no celular. */
+  uri: string;
 }
 
 /** Começa o cadastro do autenticador (descarta tentativas antigas não confirmadas). */
@@ -101,7 +103,7 @@ export async function iniciarCadastroTotp(): Promise<CadastroTotp> {
   }
   const { data, error } = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: "Tatunix Pro" });
   if (error) throw error;
-  return { fatorId: data.id, qrSvg: svgDoDataUri(data.totp.qr_code), segredo: data.totp.secret };
+  return { fatorId: data.id, qrSvg: svgDoDataUri(data.totp.qr_code), segredo: data.totp.secret, uri: data.totp.uri };
 }
 
 /** Confere o código de 6 dígitos; a sessão passa a ser aal2. */
