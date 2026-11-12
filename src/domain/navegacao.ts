@@ -1,6 +1,6 @@
 import type { Perfil } from "./models";
 
-/** Telas acessíveis pelo menu. Cada perfil vê só as suas (o banco também confere). */
+/** Telas da área logada. Cada perfil vê só as suas (o banco também confere). */
 export type Rota =
   | "painel"
   | "agenda"
@@ -18,8 +18,9 @@ export type Rota =
   | "tatuadores"
   | "configuracoes";
 
+/** Nomes do menu, os mesmos da versão web. */
 export const NOME_ROTA: Record<Rota, string> = {
-  painel: "Painel",
+  painel: "Dashboard",
   agenda: "Agenda",
   clientes: "Clientes",
   orcamentos: "Orçamentos",
@@ -32,36 +33,51 @@ export const NOME_ROTA: Record<Rota, string> = {
   avaliacoes: "Avaliações",
   auditoria: "Auditoria",
   estudios: "Estúdios",
-  tatuadores: "Tatuadores",
+  tatuadores: "Profissional",
   configuracoes: "Configurações",
 };
 
-const MENU: Record<Perfil, Rota[]> = {
-  SUPER_ADMIN: ["painel", "estudios", "auditoria", "configuracoes"],
+export interface SecaoMenu {
+  /** Título do grupo ("Gestão"); nulo = sem título. */
+  titulo: string | null;
+  rotas: Rota[];
+}
+
+/** Menu lateral por perfil, na ordem da versão web. */
+const SECOES: Record<Perfil, SecaoMenu[]> = {
+  SUPER_ADMIN: [{ titulo: null, rotas: ["painel", "estudios", "auditoria", "configuracoes"] }],
   ADMIN: [
-    "painel",
-    "agenda",
-    "clientes",
-    "orcamentos",
-    "financeiro",
-    "caixa",
-    "relatorios",
-    "estoque",
-    "marketing",
-    "avaliacoes",
-    "tatuadores",
-    "notificacoes",
-    "auditoria",
-    "configuracoes",
+    { titulo: null, rotas: ["painel", "agenda", "clientes", "tatuadores"] },
+    {
+      titulo: "Gestão",
+      rotas: ["orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria"],
+    },
+    { titulo: null, rotas: ["configuracoes"] },
   ],
-  TATUADOR: ["painel", "agenda", "clientes", "orcamentos", "avaliacoes", "notificacoes", "configuracoes"],
+  TATUADOR: [{ titulo: null, rotas: ["painel", "agenda", "clientes", "orcamentos", "avaliacoes", "configuracoes"] }],
 };
 
+/** Telas fora do menu, abertas pelo sino de notificações. */
+const EXTRAS: Record<Perfil, Rota[]> = {
+  SUPER_ADMIN: [],
+  ADMIN: ["notificacoes"],
+  TATUADOR: ["notificacoes"],
+};
+
+export function secoesDoPerfil(perfil: Perfil): SecaoMenu[] {
+  return SECOES[perfil];
+}
+
+/** Todas as telas que o perfil pode abrir (menu + extras). */
 export function menuDoPerfil(perfil: Perfil): Rota[] {
-  return MENU[perfil];
+  return [...SECOES[perfil].flatMap((s) => s.rotas), ...EXTRAS[perfil]];
 }
 
 /** Rota pedida, se o perfil pode vê-la; senão, o painel. */
 export function rotaPermitida(perfil: Perfil, rota: Rota): Rota {
-  return MENU[perfil].includes(rota) ? rota : "painel";
+  return menuDoPerfil(perfil).includes(rota) ? rota : "painel";
+}
+
+export function temNotificacoes(perfil: Perfil): boolean {
+  return EXTRAS[perfil].includes("notificacoes");
 }

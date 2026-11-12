@@ -1,16 +1,36 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import type { TextInputProps, TextStyle, ViewStyle } from "react-native";
+import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import type { ImageSourcePropType, TextInputProps, TextStyle, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CONTENT_MAX_WIDTH, colors, radius, spacing, tons } from "../../theme";
+import { Icone } from "../Icone";
+import type { NomeIcone } from "../Icone";
+import { CONTENT_MAX_WIDTH, colors, fonts, radius, spacing, tons } from "../../theme";
 import type { Tom } from "../../theme";
 
 /** Componentes visuais básicos. Cores e medidas vêm sempre de src/theme. */
 
-export function Tela({ children, centralizar = false }: { children: ReactNode; centralizar?: boolean }) {
+/** Papel de parede com a camada escura da versão web (rgba(9,9,11,0.82) por cima). */
+export function Fundo({ imagem, children }: { imagem: ImageSourcePropType; children: ReactNode }) {
   return (
-    <SafeAreaView style={styles.tela}>
+    <ImageBackground source={imagem} resizeMode="cover" style={styles.tela}>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
+      {children}
+    </ImageBackground>
+  );
+}
+
+export function Tela({
+  children,
+  centralizar = false,
+  fundo,
+}: {
+  children: ReactNode;
+  centralizar?: boolean;
+  fundo?: ImageSourcePropType;
+}) {
+  const corpo = (
+    <SafeAreaView style={[styles.tela, fundo ? { backgroundColor: "transparent" } : null]}>
       <ScrollView
         contentContainerStyle={[styles.rolagem, centralizar && styles.centralizar]}
         keyboardShouldPersistTaps="handled"
@@ -19,6 +39,7 @@ export function Tela({ children, centralizar = false }: { children: ReactNode; c
       </ScrollView>
     </SafeAreaView>
   );
+  return fundo ? <Fundo imagem={fundo}>{corpo}</Fundo> : corpo;
 }
 
 type Variante = "titulo" | "subtitulo" | "corpo" | "rotulo" | "legenda" | "numero";
@@ -83,7 +104,7 @@ export function Campo({ rotulo, ...props }: TextInputProps & { rotulo: string })
   );
 }
 
-export function Cartao({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+export function Cartao({ children, style }: { children: ReactNode; style?: ViewStyle | (ViewStyle | null)[] }) {
   return <View style={[styles.cartao, style]}>{children}</View>;
 }
 
@@ -97,20 +118,55 @@ export function Aviso({ texto, tom = "danger" }: { texto: string; tom?: Tom }) {
 
 export function Selo({ texto, tom = "neutral" }: { texto: string; tom?: Tom }) {
   return (
-    <View style={[styles.selo, { backgroundColor: tons[tom].bg }]}>
+    <View style={[styles.selo, { backgroundColor: tons[tom].bg, borderWidth: 1, borderColor: tons[tom].border }]}>
       <Text style={[styles.seloTexto, { color: tons[tom].fg }]}>{texto}</Text>
     </View>
   );
 }
 
-/** Cartão de indicador: título pequeno e número grande. */
-export function Indicador({ titulo, valor, detalhe }: { titulo: string; valor: string; detalhe?: string }) {
+/**
+ * Cartão de indicador (KPI) como no painel da versão web: rótulo em caixa alta,
+ * ícone num quadrado à direita, valor grande; o "destaque" fica dourado.
+ */
+export function Indicador({
+  titulo,
+  valor,
+  detalhe,
+  icone,
+  destaque = false,
+}: {
+  titulo: string;
+  valor: string;
+  detalhe?: string;
+  icone?: NomeIcone;
+  destaque?: boolean;
+}) {
   return (
-    <Cartao style={styles.indicador}>
-      <Txt variante="legenda">{titulo}</Txt>
-      <Txt variante="numero">{valor}</Txt>
+    <Cartao style={[styles.indicador, destaque ? styles.indicadorDestaque : null]}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: spacing.sm }}>
+        <Text style={styles.indicadorTitulo}>{titulo.toUpperCase()}</Text>
+        {icone ? (
+          <View style={styles.indicadorIcone}>
+            <Icone nome={icone} tamanho={16} cor={colors.primary} />
+          </View>
+        ) : null}
+      </View>
+      <Text style={[styles.numero, destaque ? { color: colors.primary } : null]}>{valor}</Text>
       {detalhe ? <Txt variante="legenda">{detalhe}</Txt> : null}
     </Cartao>
+  );
+}
+
+/** Título da página com subtítulo (como "Painel de Estúdio" na versão web). */
+export function TituloPagina({ titulo, subtitulo, acao }: { titulo: string; subtitulo?: string; acao?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: spacing.md, flexWrap: "wrap" }}>
+      <View style={{ gap: 2, flexShrink: 1 }}>
+        <Text style={styles.tituloPagina}>{titulo}</Text>
+        {subtitulo ? <Txt variante="legenda">{subtitulo}</Txt> : null}
+      </View>
+      {acao ? <View style={{ minWidth: 160 }}>{acao}</View> : null}
+    </View>
   );
 }
 
@@ -206,44 +262,58 @@ const styles = StyleSheet.create({
   rolagem: { flexGrow: 1, padding: spacing.lg },
   centralizar: { justifyContent: "center", alignItems: "center" },
   conteudo: { width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg },
-  titulo: { color: colors.text, fontSize: 26, fontWeight: "800" },
-  subtitulo: { color: colors.text, fontSize: 18, fontWeight: "700" },
-  corpo: { color: colors.text2, fontSize: 15, lineHeight: 22 },
-  rotulo: { color: colors.text2, fontSize: 13, fontWeight: "600" },
-  legenda: { color: colors.text3, fontSize: 12 },
-  numero: { color: colors.text, fontSize: 22, fontWeight: "800" },
+  titulo: { color: colors.text, fontSize: 26, fontFamily: fonts.extrabold },
+  tituloPagina: { color: colors.text, fontSize: 24, fontFamily: fonts.bold, letterSpacing: -0.3 },
+  subtitulo: { color: colors.text, fontSize: 16, fontFamily: fonts.bold },
+  corpo: { color: colors.text2, fontSize: 14, lineHeight: 21, fontFamily: fonts.regular },
+  rotulo: { color: colors.text2, fontSize: 13, fontFamily: fonts.medium },
+  legenda: { color: colors.text3, fontSize: 12, fontFamily: fonts.regular },
+  numero: { color: colors.text, fontSize: 26, fontFamily: fonts.extrabold, letterSpacing: -0.5 },
   botao: {
-    minHeight: 48,
-    borderRadius: radius.md,
+    minHeight: 46,
+    borderRadius: radius.sm,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.lg,
   },
   botaoPrimario: { backgroundColor: colors.primary },
   botaoSecundario: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.borderMd },
-  botaoTexto: { fontSize: 15, fontWeight: "700" },
+  botaoTexto: { fontSize: 14, fontFamily: fonts.semibold, letterSpacing: 0.6 },
   campo: {
-    minHeight: 48,
-    borderRadius: radius.md,
+    minHeight: 44,
+    borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.borderMd,
-    backgroundColor: colors.surface2,
+    backgroundColor: "rgba(9,9,11,0.6)",
     color: colors.text,
     paddingHorizontal: spacing.md,
-    fontSize: 15,
+    fontSize: 14,
+    fontFamily: fonts.regular,
   },
   cartao: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.cartao,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.lg,
+    padding: spacing.xl,
     gap: spacing.sm,
   },
-  aviso: { borderRadius: radius.md, padding: spacing.md },
-  selo: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  seloTexto: { fontSize: 12, fontWeight: "700" },
-  indicador: { flexGrow: 1, flexBasis: 200, gap: spacing.xs },
+  aviso: { borderRadius: radius.sm, padding: spacing.md },
+  selo: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  seloTexto: { fontSize: 11, fontFamily: fonts.semibold, letterSpacing: 0.4 },
+  indicador: { flexGrow: 1, flexBasis: 200, gap: spacing.md },
+  indicadorDestaque: { borderColor: colors.primaryBorder, backgroundColor: "rgba(30,25,15,0.92)" },
+  indicadorTitulo: { color: colors.text3, fontSize: 11, fontFamily: fonts.semibold, letterSpacing: 1.2, flexShrink: 1 },
+  indicadorIcone: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primarySubtle,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   opcao: {
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -252,6 +322,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   opcaoAtiva: { borderColor: colors.primaryBorder, backgroundColor: colors.primarySubtle },
-  opcaoTexto: { color: colors.text2, fontSize: 13, fontWeight: "600" },
+  opcaoTexto: { color: colors.text2, fontSize: 13, fontFamily: fonts.medium },
   botaoPequeno: { borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6 },
 });

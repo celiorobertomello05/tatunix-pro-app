@@ -1,18 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { menuDoPerfil, rotaPermitida } from "../src/domain/navegacao.ts";
+import { NOME_ROTA, menuDoPerfil, rotaPermitida, secoesDoPerfil } from "../src/domain/navegacao.ts";
 import { numeroOuNulo, problemaNaSenha } from "../src/utils/validation.ts";
 
-test("menu por perfil", () => {
+test("menu por perfil (mesma ordem e nomes da versão web)", () => {
   assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "auditoria", "configuracoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
-    "painel", "agenda", "clientes", "orcamentos", "financeiro", "caixa", "relatorios",
-    "estoque", "marketing", "avaliacoes", "tatuadores", "notificacoes", "auditoria", "configuracoes",
+    "painel", "agenda", "clientes", "tatuadores",
+    "orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria",
+    "configuracoes", "notificacoes",
   ]);
   assert.deepEqual(menuDoPerfil("TATUADOR"), [
-    "painel", "agenda", "clientes", "orcamentos", "avaliacoes", "notificacoes", "configuracoes",
+    "painel", "agenda", "clientes", "orcamentos", "avaliacoes", "configuracoes", "notificacoes",
   ]);
-  assert.equal(rotaPermitida("TATUADOR", "estoque"), "painel");
+  assert.equal(secoesDoPerfil("ADMIN")[1].titulo, "Gestão");
+  assert.equal(NOME_ROTA.painel, "Dashboard");
+  assert.equal(NOME_ROTA.tatuadores, "Profissional");
 });
 
 test("rota de outro perfil cai no painel", () => {

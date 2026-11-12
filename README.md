@@ -67,11 +67,21 @@ pnpm run lint
 pnpm test
 ```
 
-## Documentos
+## Documentação
 
-- [Mapeamento de funcionalidades](docs/mapeamento-features.md)
-- [Plano das próximas etapas](docs/plano.md)
+Índice completo em [docs/README.md](docs/README.md):
+
+- [Arquitetura](docs/arquitetura.md)
+- [API (tabelas, funções, Edge Function, Storage)](docs/api.md)
+- [Telas por perfil](docs/telas.md)
+- [Desenvolvimento (web, Expo Go, contas de teste, testes)](docs/desenvolvimento.md)
+- [Publicação (web e Android)](docs/deploy.md)
+- [Backups](docs/backups.md)
+- [Mapeamento da versão Java](docs/mapeamento-features.md)
+- [Plano das etapas](docs/plano.md)
 - [Segurança](SECURITY.md)
+
+O visual segue a versão web (Java): preto e dourado, fonte Inter, papéis de parede de tatuagem e barra lateral com o grupo "Gestão".
 
 ## Licença
 

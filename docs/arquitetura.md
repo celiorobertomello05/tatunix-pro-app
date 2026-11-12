@@ -1,0 +1,87 @@
+# Arquitetura
+
+## Visão geral
+
+```
+App Expo (React Native + TypeScript) — o mesmo código roda na web e no Android
+   │  supabase-js: HTTPS com o token do usuário; só URL + chave publishable/anon no app
+   ▼
+Supabase (projeto "tatunix-pro", região São Paulo)
+   ├─ Auth .............. login, senha (mín. 10), MFA TOTP, cadastro aberto desligado
+   ├─ Postgres + RLS .... tabelas, regras e permissões (todas as regras de acesso ficam aqui)
+   ├─ RPCs (funções) .... fluxos de negócio: orçamento, financeiro, relatórios, documentos…
+   ├─ Edge Function ..... "contas": criar contas e resetar senha/MFA (única que usa a service_role)
+   ├─ Storage ........... buckets privados "anexos" e "fotos" (URLs assinadas temporárias)
+   ├─ Realtime .......... notificações em tempo real
+   ├─ Vault ............. chave que cifra CPF/RG
+   └─ pg_cron ........... alertas de segurança a cada 15 min
+```
+
+Não há servidor próprio, ao contrário da versão Java (Spring Boot). O app fala direto com o Supabase, e quem decide o que cada usuário pode ver e fazer é o **banco**: RLS em todas as tabelas, mais funções que conferem perfil, estúdio e dono.
+
+## Perfis
+
+| Perfil | Quem é | O que faz |
+|---|---|---|
+| `SUPER_ADMIN` | dono da plataforma | cria estúdios e o admin de cada um, define plano e licença, bloqueia, reseta senha e MFA de admin, vê o log e os alertas |
+| `ADMIN` | dono do estúdio | vê o estúdio inteiro: agenda, clientes, profissionais, orçamentos, financeiro, caixa, relatórios, estoque, marketing e avaliações |
+| `TATUADOR` | profissional do estúdio | vê a própria agenda e os próprios ganhos, envia orçamentos, atende clientes |
+
+ADMIN e SUPER_ADMIN só recebem dados com sessão `aal2`, ou seja, depois do código do autenticador.
+
+## Como o acesso é decidido
+
+1. **Quem é o usuário:** `perfil_usuario` liga a conta do Auth a um perfil e a um estúdio. O app só lê; quem cria é a Edge Function `contas`.
+2. **Conta liberada agora?** `private.acesso_liberado()` confere usuário ativo, estúdio ativo, licença em dia e MFA quando exigido. Todas as policies começam por ela, então desativar alguém corta o acesso na hora.
+3. **Por estúdio:** toda tabela de negócio tem `estudio_id`. Um trigger preenche esse campo com o estúdio do usuário, e o app não consegue escolher.
+4. **Por perfil e dono:** as policies separam ADMIN e TATUADOR; o tatuador só mexe na própria agenda e nos próprios orçamentos.
+5. **Registro de outro estúdio "não existe":** o RLS esconde a linha, como o 404 da versão Java.
+
+Mudanças de status com regra (orçamento, licença) só acontecem por RPC. A tabela não aceita escrita direta nesses campos.
+
+## Código do app
+
+Mesma estrutura do SOS Estudante:
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/domain` | modelos e regras puras (sem React nem Supabase), cobertas por `pnpm test` |
+| `src/services` | acesso ao Supabase; telas nunca chamam o Supabase direto |
+| `src/store` | estado da sessão (`useApp`): etapa login → MFA → painel |
+| `src/application` | raiz do app e a moldura da área logada (menu lateral, barra superior) |
+| `src/screens` | uma pasta por área (auth, painel, agenda, clientes…) |
+| `src/components` | `ui` (botão, campo, cartão, indicador…), ícones, anexos, avatar, CAPTCHA |
+| `src/theme` | cores, fontes e medidas, as mesmas da versão web |
+| `src/lib` | cliente Supabase e armazenamento seguro da sessão |
+
+### Navegação
+
+A área logada tem uma rota por tela (`src/domain/navegacao.ts`), e o menu muda por perfil:
+
+- **Telas largas (≥ 900px):** barra lateral fixa de 240px, como na versão web.
+- **Celular:** a barra lateral vira menu suspenso, aberto pelo botão ☰.
+- **Notificações:** abrem pelo sino da barra superior, com o contador atualizado em tempo real.
+
+### Fluxo de orçamento
+
+```
+PENDENTE ──aprovar──> APROVADO
+PENDENTE ──negar────> NEGADO
+PENDENTE ──revisão──> CONTRAPROPOSTA ──reenviar──> PENDENTE
+PENDENTE | CONTRAPROPOSTA ──cancelar──> CANCELADO
+```
+
+O tatuador envia, corrige e cancela; o ADMIN decide. Cada passo notifica o outro lado (`supabase/migrations/…_fluxos.sql`).
+
+### Agenda sem conflito
+
+Uma constraint de exclusão (`agendamento_sem_conflito`) impede que o mesmo tatuador tenha duas sessões AGENDADAS sobrepostas. A regra vale mesmo com duas pessoas salvando ao mesmo tempo.
+
+## Banco de dados
+
+- **Estrutura só por migrations** em `supabase/migrations`, aplicadas em ordem. Nunca edite uma migration já aplicada: crie outra.
+- **Exclusões são lógicas** (`ativo = false`). Excluir um cliente apaga os dados pessoais dele (LGPD).
+- **CPF e RG** ficam cifrados (`cpf_cifrado`, `rg_cifrado`); a busca usa `cpf_hash` (HMAC).
+- **Log de auditoria:** triggers gravam quem fez o quê, só com os nomes dos campos e nunca os valores.
+
+Detalhes das tabelas e funções: [api.md](api.md). Segurança: [../SECURITY.md](../SECURITY.md).
