@@ -18,6 +18,8 @@ Versão Expo + Supabase do Tatunix Pro. As pendências da auditoria da versão J
 | Arquivos | buckets privados, tipos e tamanho limitados no bucket, caminho por estúdio, leitura conforme o registro em `anexo` | migration 5 |
 | Erros | mensagens de regra (`REGRA: …`) mostradas ao usuário; demais erros viram texto genérico | `src/utils/errors.ts` |
 | Força bruta | rate limit do Supabase Auth; mensagem única para e-mail inexistente ou senha errada | Auth, `LoginScreen` |
+| Gestão de contas | Edge Function `contas` com `service_role` só no servidor; autor identificado pelo token (`meu_acesso`), exige MFA; funções `servidor_*` só executáveis pela `service_role`; desligar ou resetar senha encerra as sessões | `supabase/functions/contas`, migration 6 |
+| Configuração do Auth | cadastro aberto desligado; senha mínima de 10 caracteres; TOTP habilitado | painel do Supabase → Authentication |
 | Contas de teste | senhas aleatórias em arquivo local ignorado; no banco só o hash | `scripts/criar-contas-teste.mjs` |
 
 ## Avisos do Supabase aceitos
@@ -26,7 +28,7 @@ O verificador do Supabase lista as RPCs `security definer` chamáveis por usuár
 
 ## Pendências
 
-Ver a etapa 5 de [docs/plano.md](docs/plano.md): CAPTCHA, backups, alertas, rotação da chave de PII. Antes de produção: desligar cadastro aberto no Auth e fixar senha mínima de 10 caracteres.
+Ver a etapa 5 de [docs/plano.md](docs/plano.md): CAPTCHA, backups, alertas, rotação da chave de PII. A CORS da Edge Function aceita qualquer origem (o acesso depende do token); restringir ao domínio do app quando houver deploy web.
 
 ## Como verificar
 

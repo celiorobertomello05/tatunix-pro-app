@@ -2,8 +2,8 @@ import { Carregando } from "../components/ui";
 import BloqueadoScreen from "../screens/auth/BloqueadoScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import MfaScreen from "../screens/auth/MfaScreen";
-import PainelScreen from "../screens/painel/PainelScreen";
 import { AppProvider, useApp } from "../store/AppStore";
+import AreaLogada from "./AreaLogada";
 
 /** Escolhe a tela pela etapa de acesso decidida no servidor (login → MFA → painel). */
 function Raiz() {
@@ -18,7 +18,7 @@ function Raiz() {
     case "bloqueado":
       return <BloqueadoScreen />;
     case "painel":
-      return <PainelScreen />;
+      return <AreaLogada />;
   }
 }
 

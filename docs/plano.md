@@ -9,14 +9,18 @@ Ordem: a mesma do [mapeamento](mapeamento-features.md). Cada etapa entra com tel
 - [x] Regras no servidor: fluxo de orçamento (RPCs), agenda sem conflito (constraint de exclusão), limite de tatuadores do plano, renovação de licença, resumo financeiro com comissão, notificações automáticas, anonimização de cliente.
 - [x] Segurança desde o início: MFA obrigatório para ADMIN/SUPER_ADMIN (RLS exige `aal2`), CPF/RG cifrados com chave no Vault, log de auditoria por trigger, sessão fora do `localStorage`, Storage privado.
 - [x] Login, cadastro do autenticador (TOTP), tela de bloqueio e painel por perfil.
-- [x] Testes: regras puras (`pnpm test`) e RLS/fluxos (`supabase/tests/rls_e_fluxos.sql`, 23 casos).
+- [x] Testes: regras puras (`pnpm test`) e RLS/fluxos (`supabase/tests/rls_e_fluxos.sql`, 26 casos).
 
-## Etapa 1 — gestão de contas (Edge Functions com `service_role` só no servidor)
+## Etapa 1 — gestão de contas (pronta)
 
-1. `convidar-usuario`: SUPER_ADMIN cria estúdio + admin; ADMIN cria o login do tatuador (respeita o limite do plano). Convite por e-mail com link para definir a senha.
-2. `resetar-senha` (SUPER_ADMIN → admin; ADMIN → tatuador) e `desligar-tatuador` (desativa perfil e encerra as sessões com `auth.admin.signOut`).
-3. Desligar cadastros abertos no Auth (*Allow new users to sign up* = off) e senha mínima de 10 caracteres no painel do Supabase.
-4. Navegação com menu por perfil (padrão de pilha do SOS Estudante) e tela de Configurações (nome, foto, senha).
+- [x] Edge Function `contas` (`supabase/functions/contas`), com a `service_role` só no servidor. Identifica quem chama pelo próprio token (`meu_acesso`: perfil, estúdio, bloqueio e MFA):
+  - SUPER_ADMIN: criar estúdio + conta do admin (licença inicial pela periodicidade, limite padrão do plano), resetar senha de admin;
+  - ADMIN: criar o login do tatuador, resetar a senha dele, desligar (bloqueia o login e encerra as sessões) e reativar (respeita o limite do plano).
+  - Toda ação fica no `log_auditoria` com o autor.
+- [x] Auth no painel do Supabase: cadastro aberto desligado, senha mínima de 10 caracteres, TOTP habilitado.
+- [x] Menu por perfil e telas: Estúdios (SUPER_ADMIN: criar, renovar, bloquear/ativar, mudar plano e limite, resetar senha do admin), Tatuadores (ADMIN: cadastro, comissão, cor, acesso, desligar/reativar), Configurações (nome, senha; ADMIN: contato e metas do estúdio).
+- [ ] Foto de perfil (vai junto com os anexos na Etapa 4).
+- [ ] Convite por e-mail em vez de senha inicial definida pelo admin (exige SMTP próprio; o SMTP padrão do Supabase só envia 2 e-mails por hora).
 
 ## Etapa 2 — operação do estúdio
 

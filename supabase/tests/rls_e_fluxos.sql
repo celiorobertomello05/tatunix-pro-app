@@ -82,6 +82,21 @@ insert into res values
   ('cpf: decifra para quem pode', (select cpf from public.cliente_documentos((select id from public.cliente where nome = 'Cliente Fictício Um'))), '123.456.789-09'),
   ('cpf: busca por hash', (select count(*) from public.cliente_buscar_por_cpf('12345678909'))::text, '1');
 
+update public.estudio set meta_faturamento = 20000;
+insert into res values ('admin: salva meta do estúdio', (select meta_faturamento::text from public.estudio limit 1), '20000.00');
+
+do $$ begin
+  perform public.servidor_criar_estudio('X', null, null, 'PRO', 'MENSAL', null);
+  insert into res values ('funções do servidor fechadas para o app', 'executou', 'recusado');
+exception when others then insert into res values ('funções do servidor fechadas para o app', 'recusado', 'recusado');
+end $$;
+
+do $$ begin
+  update public.perfil_usuario set ativo = false where id = auth.uid();
+  insert into res values ('usuário não se desativa/promove', 'alterou', 'recusado');
+exception when others then insert into res values ('usuário não se desativa/promove', 'recusado', 'recusado');
+end $$;
+
 do $$ begin
   update public.estudio set tier = 'PREMIUM';
   insert into res values ('admin: não muda o próprio plano', 'mudou', 'recusado');

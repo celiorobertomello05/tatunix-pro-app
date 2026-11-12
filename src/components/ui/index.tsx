@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps, TextStyle, ViewStyle } from "react-native";
@@ -113,6 +114,85 @@ export function Indicador({ titulo, valor, detalhe }: { titulo: string; valor: s
   );
 }
 
+/** Escolha única entre poucas opções (plano, periodicidade, cor). */
+export function Opcoes<T extends string>({
+  rotulo,
+  opcoes,
+  valor,
+  aoMudar,
+}: {
+  rotulo: string;
+  opcoes: { valor: T; texto: string; cor?: string }[];
+  valor: T;
+  aoMudar: (v: T) => void;
+}) {
+  return (
+    <View style={{ gap: spacing.xs }}>
+      <Txt variante="rotulo">{rotulo}</Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }} accessibilityRole="radiogroup">
+        {opcoes.map((o) => {
+          const ativo = o.valor === valor;
+          return (
+            <Pressable
+              key={o.valor}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: ativo }}
+              onPress={() => aoMudar(o.valor)}
+              style={[styles.opcao, ativo && styles.opcaoAtiva]}
+            >
+              <Text style={[styles.opcaoTexto, ativo && { color: colors.primary }, o.cor ? { color: o.cor, fontSize: 18 } : null]}>
+                {o.texto}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Botão que pede um segundo toque para ações sensíveis (funciona igual na web e no Android). */
+export function BotaoConfirmar({
+  titulo,
+  confirmacao,
+  onConfirm,
+  carregando = false,
+}: {
+  titulo: string;
+  confirmacao: string;
+  onConfirm: () => void;
+  carregando?: boolean;
+}) {
+  const [armado, setArmado] = useState(false);
+  if (!armado) return <BotaoPequeno titulo={titulo} onPress={() => setArmado(true)} />;
+  return (
+    <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center", flexWrap: "wrap" }}>
+      <Txt variante="legenda" cor={colors.warning}>{confirmacao}</Txt>
+      <BotaoPequeno
+        titulo={carregando ? "Aguarde…" : "Confirmar"}
+        tom="danger"
+        onPress={() => {
+          setArmado(false);
+          onConfirm();
+        }}
+      />
+      <BotaoPequeno titulo="Cancelar" onPress={() => setArmado(false)} />
+    </View>
+  );
+}
+
+export function BotaoPequeno({ titulo, onPress, tom = "neutral" }: { titulo: string; onPress: () => void; tom?: Tom }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.botaoPequeno, { backgroundColor: tons[tom].bg }, pressed && { opacity: 0.7 }]}
+    >
+      <Text style={[styles.seloTexto, { color: tom === "neutral" ? colors.text : tons[tom].fg }]}>{titulo}</Text>
+    </Pressable>
+  );
+}
+
 export function Carregando() {
   return (
     <View style={[styles.tela, styles.centralizar, { flex: 1 }]}>
@@ -164,4 +244,14 @@ const styles = StyleSheet.create({
   selo: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   seloTexto: { fontSize: 12, fontWeight: "700" },
   indicador: { flexGrow: 1, flexBasis: 200, gap: spacing.xs },
+  opcao: {
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderMd,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  opcaoAtiva: { borderColor: colors.primaryBorder, backgroundColor: colors.primarySubtle },
+  opcaoTexto: { color: colors.text2, fontSize: 13, fontWeight: "600" },
+  botaoPequeno: { borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6 },
 });

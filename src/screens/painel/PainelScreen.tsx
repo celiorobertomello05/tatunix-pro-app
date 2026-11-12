@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { Aviso, Botao, Carregando, Cartao, Indicador, Selo, Tela, Txt } from "../../components/ui";
-import { NOME_PERFIL, PLANOS, diasParaVencer } from "../../domain/acesso";
+import { Aviso, Carregando, Cartao, Indicador, Selo, Txt } from "../../components/ui";
+import { PLANOS, diasParaVencer } from "../../domain/acesso";
 import type { EstudioResumo, MeuAcesso, ResumoFinanceiro, SessaoDoDia, StatusOrcamento } from "../../domain/models";
 import * as painel from "../../services/painelService";
 import { useApp } from "../../store/AppStore";
@@ -12,26 +12,14 @@ import { formatarData, formatarHora, formatarMoeda } from "../../utils/validatio
 
 /** Painel inicial: o conteúdo muda conforme o perfil; os dados já chegam filtrados pelo RLS. */
 export default function PainelScreen() {
-  const { acesso, sair } = useApp();
+  const { acesso } = useApp();
   if (!acesso?.perfil) return <Carregando />;
 
   return (
-    <Tela>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.md, flexWrap: "wrap" }}>
-        <View style={{ gap: spacing.xs, flexShrink: 1 }}>
-          <Txt variante="titulo">Olá, {primeiroNome(acesso.nome)}</Txt>
-          <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
-            <Selo texto={NOME_PERFIL[acesso.perfil]} tom="primary" />
-            {acesso.estudioNome ? <Selo texto={acesso.estudioNome} /> : null}
-            {acesso.tier ? <Selo texto={`Plano ${PLANOS[acesso.tier].nome}`} tom="info" /> : null}
-          </View>
-        </View>
-        <View style={{ minWidth: 120 }}>
-          <Botao titulo="Sair" variante="secundario" onPress={() => void sair()} />
-        </View>
-      </View>
+    <>
+      <Txt variante="subtitulo">Olá, {primeiroNome(acesso.nome)}</Txt>
       {acesso.perfil === "SUPER_ADMIN" ? <PainelPlataforma /> : <PainelEstudio acesso={acesso} />}
-    </Tela>
+    </>
   );
 }
 

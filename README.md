@@ -35,6 +35,7 @@ Android: `pnpm android` (Expo Go ou dev client).
 ## Banco (Supabase)
 
 - `supabase/migrations/`: schema, RLS, segurança, fluxos e Storage. Aplique em ordem (Supabase CLI `supabase db push` ou SQL Editor).
+- `supabase/functions/contas/`: Edge Function de gestão de contas (`supabase functions deploy contas`). Usa a `service_role` que o Supabase injeta no servidor; nada vai para o app.
 - `supabase/tests/rls_e_fluxos.sql`: testes de permissão e de regras; não grava nada.
 - `scripts/criar-contas-teste.mjs`: gera o estúdio de demonstração e três contas de teste. As senhas ficam em `supabase/.contas-teste.local.md` (ignorado pelo Git).
 
