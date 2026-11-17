@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BarraLateral } from "../components/moldura/BarraLateral";
 import { BarraSuperior } from "../components/moldura/BarraSuperior";
@@ -23,7 +23,8 @@ import PainelScreen from "../screens/painel/PainelScreen";
 import TatuadoresScreen from "../screens/tatuadores/TatuadoresScreen";
 import { aoMudarNotificacoes, contarNaoLidas } from "../services/notificacoesService";
 import { useApp } from "../store/AppStore";
-import { BREAKPOINT_SIDEBAR, CONTENT_MAX_WIDTH, colors, spacing } from "../theme";
+import { useLarguraTela } from "../hooks/useLarguraTela";
+import { CONTENT_MAX_WIDTH, colors, spacing } from "../theme";
 
 const FUNDO_APP = require("../../assets/imagens/fundo-app.jpg");
 
@@ -34,7 +35,7 @@ const FUNDO_APP = require("../../assets/imagens/fundo-app.jpg");
  */
 export default function AreaLogada() {
   const { acesso, sair } = useApp();
-  const { width } = useWindowDimensions();
+  const { largo } = useLarguraTela();
   const [rota, setRota] = useState<Rota>("painel");
   const [menuAberto, setMenuAberto] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
@@ -53,7 +54,6 @@ export default function AreaLogada() {
 
   if (!acesso?.perfil) return <Carregando />;
   const atual = rotaPermitida(acesso.perfil, rota);
-  const largo = width >= BREAKPOINT_SIDEBAR;
   const abrir = (r: Rota) => {
     setRota(r);
     setMenuAberto(false);
@@ -84,7 +84,7 @@ export default function AreaLogada() {
       {!largo ? (
         <Modal visible={menuAberto} transparent animationType="fade" onRequestClose={() => setMenuAberto(false)}>
           <View style={{ flex: 1, flexDirection: "row" }}>
-            <SafeAreaView style={{ backgroundColor: colors.sidebar }}>
+            <SafeAreaView style={{ backgroundColor: colors.sidebar, flexDirection: "row" }}>
               <BarraLateral acesso={acesso} atual={atual} aoAbrir={abrir} aoFechar={() => setMenuAberto(false)} />
             </SafeAreaView>
             <Pressable

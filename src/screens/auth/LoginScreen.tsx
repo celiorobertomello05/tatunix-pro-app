@@ -93,7 +93,7 @@ export default function LoginScreen() {
         {env.googleLogin ? (
           <Botao titulo="Entrar com Google" variante="secundario" onPress={() => void google()} desabilitado={enviando} />
         ) : null}
-        <Pressable accessibilityRole="link" onPress={() => setPrivacidade(true)} style={{ alignSelf: "center", padding: spacing.xs }}>
+        <Pressable accessibilityRole="link" onPress={() => setPrivacidade(true)} style={{ alignSelf: "center", paddingVertical: spacing.md, paddingHorizontal: spacing.sm }}>
           <Txt variante="legenda" cor={colors.text2}>
             Política de Privacidade
           </Txt>

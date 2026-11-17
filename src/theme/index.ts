@@ -49,6 +49,10 @@ export const CONTENT_MAX_WIDTH = 1200;
 export const SIDEBAR_WIDTH = 240;
 /** A partir desta largura a barra lateral fica fixa; abaixo, vira menu suspenso. */
 export const BREAKPOINT_SIDEBAR = 900;
+/** Abaixo desta largura a tela é tratada como celular em pé (layout compacto). */
+export const BREAKPOINT_COMPACTO = 600;
+/** Altura mínima de qualquer área de toque no layout compacto (recomendação de acessibilidade). */
+export const ALVO_TOQUE = 44;
 
 export type Tom = "primary" | "success" | "info" | "warning" | "danger" | "neutral";
 

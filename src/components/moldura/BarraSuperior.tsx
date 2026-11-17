@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { MeuAcesso } from "../../domain/models";
-import { colors, fonts, radius, spacing } from "../../theme";
+import { ALVO_TOQUE, colors, fonts, radius, spacing } from "../../theme";
 import { Avatar } from "../Avatar";
 import { Icone } from "../Icone";
 
@@ -24,10 +24,10 @@ export function BarraSuperior({
 }) {
   const base = acesso.estudioNome ?? "Tatunix Pro";
   return (
-    <View style={styles.topo}>
+    <View style={[styles.topo, compacto ? styles.topoCompacto : null]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, flexShrink: 1 }}>
         {compacto ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Abrir menu" onPress={aoAbrirMenu} style={styles.botaoIcone}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Abrir menu" onPress={aoAbrirMenu} style={[styles.botaoIcone, styles.toque]}>
             <Icone nome="menu" tamanho={18} cor={colors.text} />
           </Pressable>
         ) : null}
@@ -38,7 +38,7 @@ export function BarraSuperior({
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         {naoLidas !== null ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Notificações: ${naoLidas} não lidas`} onPress={aoAbrirNotificacoes} style={styles.botaoIcone}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Notificações: ${naoLidas} não lidas`} onPress={aoAbrirNotificacoes} style={[styles.botaoIcone, compacto ? styles.toque : null]}>
             <Icone nome="notificacoes" tamanho={17} cor={colors.text2} />
             {naoLidas > 0 ? (
               <View style={styles.badge}>
@@ -53,7 +53,7 @@ export function BarraSuperior({
             <Text style={{ color: colors.text2, fontFamily: fonts.regular, fontSize: 13 }}>Olá, {acesso.nome}</Text>
           </View>
         ) : null}
-        <Pressable accessibilityRole="button" onPress={aoSair} style={styles.sair}>
+        <Pressable accessibilityRole="button" onPress={aoSair} style={[styles.sair, compacto ? styles.sairCompacto : null]}>
           <Text style={{ color: colors.text, fontFamily: fonts.medium, fontSize: 13 }}>Sair</Text>
         </Pressable>
       </View>
@@ -73,6 +73,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     backgroundColor: "rgba(9,9,11,0.75)",
   },
+  topoCompacto: { paddingHorizontal: spacing.lg },
+  toque: { width: ALVO_TOQUE, height: ALVO_TOQUE },
+  sairCompacto: { minHeight: ALVO_TOQUE, justifyContent: "center", paddingHorizontal: spacing.lg },
   caminho: { fontFamily: fonts.regular, fontSize: 13, flexShrink: 1 },
   botaoIcone: {
     width: 36,

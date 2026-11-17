@@ -15,7 +15,7 @@ export default function BloqueadoScreen() {
       <Txt variante="legenda" style={{ textAlign: "center" }}>
         Suporte: {env.supportEmail}
       </Txt>
-      <Pressable accessibilityRole="button" onPress={() => void sair()} style={{ alignSelf: "center", padding: spacing.xs }}>
+      <Pressable accessibilityRole="button" onPress={() => void sair()} style={{ alignSelf: "center", paddingVertical: spacing.md, paddingHorizontal: spacing.sm }}>
         <Text style={{ color: colors.text2, fontFamily: fonts.regular, fontSize: 12.5 }}>Sair e entrar com outra conta</Text>
       </Pressable>
     </CartaoAcesso>

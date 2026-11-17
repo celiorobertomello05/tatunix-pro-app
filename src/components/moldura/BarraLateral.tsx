@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { NOME_ROTA, secoesDoPerfil } from "../../domain/navegacao";
 import type { Rota } from "../../domain/navegacao";
 import type { MeuAcesso } from "../../domain/models";
-import { SIDEBAR_WIDTH, colors, fonts, radius, spacing } from "../../theme";
+import { ALVO_TOQUE, SIDEBAR_WIDTH, colors, fonts, radius, spacing } from "../../theme";
 import { Avatar } from "../Avatar";
 import { Icone } from "../Icone";
 import type { NomeIcone } from "../Icone";
@@ -26,7 +26,10 @@ export const ICONE_ROTA: Record<Rota, NomeIcone> = {
   configuracoes: "configuracoes",
 };
 
-/** Barra lateral de 240px: estúdio, menu por perfil (com o grupo "Gestão") e usuário no rodapé. */
+/**
+ * Barra lateral de 240px: estúdio, menu por perfil (com o grupo "Gestão") e usuário no rodapé.
+ * Com `aoFechar` ela está dentro do menu suspenso do celular: itens mais altos, para o dedo.
+ */
 export function BarraLateral({
   acesso,
   atual,
@@ -40,6 +43,7 @@ export function BarraLateral({
 }) {
   const perfil = acesso.perfil!;
   const marca = (acesso.estudioNome ?? "Tatunix").toUpperCase();
+  const toque = aoFechar ? styles.itemToque : null;
   return (
     <View style={styles.lateral}>
       <View style={styles.logo}>
@@ -47,13 +51,13 @@ export function BarraLateral({
           <Text style={{ color: colors.primary, fontFamily: fonts.bold, fontSize: 15 }}>{marca[0]}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.logoNome} numberOfLines={1}>
+          <Text style={styles.logoNome} numberOfLines={2}>
             {marca}
           </Text>
           <Text style={styles.logoTag}>TATUNIX PRO</Text>
         </View>
         {aoFechar ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={aoFechar} hitSlop={10}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu" onPress={aoFechar} style={styles.fechar}>
             <Icone nome="fechar" tamanho={18} cor={colors.text2} />
           </Pressable>
         ) : null}
@@ -73,6 +77,7 @@ export function BarraLateral({
                   onPress={() => aoAbrir(r)}
                   style={({ hovered }: { hovered?: boolean }) => [
                     styles.item,
+                    toque,
                     hovered && !ativo ? { backgroundColor: "rgba(255,255,255,0.05)" } : null,
                     ativo ? styles.itemAtivo : null,
                   ]}
@@ -103,9 +108,10 @@ export function BarraLateral({
 }
 
 const styles = StyleSheet.create({
+  // Largura fixa e altura esticada pelo pai: com `flex: 1` ela dividia a tela ao meio com o conteúdo.
   lateral: {
     width: SIDEBAR_WIDTH,
-    flex: 1,
+    flexShrink: 0,
     backgroundColor: colors.sidebar,
     borderRightWidth: 1,
     borderRightColor: colors.border,
@@ -150,6 +156,8 @@ const styles = StyleSheet.create({
     borderLeftWidth: 2,
     borderLeftColor: "transparent",
   },
+  itemToque: { minHeight: ALVO_TOQUE },
+  fechar: { width: ALVO_TOQUE, height: ALVO_TOQUE, marginRight: -spacing.md, alignItems: "center", justifyContent: "center" },
   itemAtivo: { backgroundColor: colors.primarySubtle, borderLeftColor: colors.primary },
   itemTexto: { color: colors.text3, fontFamily: fonts.regular, fontSize: 13.5 },
   rodape: {
