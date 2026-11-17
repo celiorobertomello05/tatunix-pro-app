@@ -9,8 +9,9 @@ import { useApp } from "../../store/AppStore";
 import { spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { emailValido, numeroOuNulo, problemaNaSenha } from "../../utils/validation";
+import { MinhaVerificacao } from "./MinhaVerificacao";
 
-/** Todos: nome e senha. ADMIN: também contato e metas do estúdio. */
+/** Todos: nome, senha e verificação em duas etapas (opcional). ADMIN: também contato e metas do estúdio. */
 export default function ConfiguracoesScreen() {
   const { acesso } = useApp();
   return (
@@ -19,6 +20,7 @@ export default function ConfiguracoesScreen() {
       <MinhaFoto />
       <MeuNome />
       <MinhaSenha />
+      <MinhaVerificacao />
       {acesso?.perfil === "ADMIN" && acesso.estudioId ? <MeuEstudio estudioId={acesso.estudioId} /> : null}
     </>
   );

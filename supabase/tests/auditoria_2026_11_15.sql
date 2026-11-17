@@ -10,11 +10,14 @@ grant select on contas to authenticated;
 create function pg_temp.como(p_email text, p_aal text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', (select id from contas where email = p_email), 'role', 'authenticated', 'aal', p_aal)::text, true);
 $$;
+-- Contas de demonstração com autenticador confirmado (MFA ativado): sem aal2 nada é liberado.
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+select gen_random_uuid(), id, 'teste', 'totp', 'verified', now(), now(), 'TESTE' from contas;
 set local role authenticated;
 
--- MFA para todos: tatuador sem o segundo fator não vê nada
+-- MFA ativado: tatuador sem o segundo fator não vê nada
 select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
-insert into res values ('MFA tatuador sem aal2 não vê clientes', (select count(*) from public.cliente)::text, '0');
+insert into res values ('MFA ativado: tatuador sem aal2 não vê clientes', (select count(*) from public.cliente)::text, '0');
 
 -- AU-01: sessão concluída travada para o tatuador
 select pg_temp.como('tatuador@demo.tatunix.example', 'aal2');

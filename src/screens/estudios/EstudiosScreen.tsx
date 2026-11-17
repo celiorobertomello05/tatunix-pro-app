@@ -188,7 +188,7 @@ function DetalhesEstudio({
             confirmacao="Use se o admin perdeu o celular. Ele cadastra outro autenticador no próximo login."
             onConfirm={() => {
               if (!adminId) return;
-              void executar(() => contas.resetarMfa(adminId), "Autenticador removido; o admin cadastra outro ao entrar.");
+              void executar(() => contas.resetarMfa(adminId), "Autenticador removido; o admin entra só com a senha e pode ativar de novo em Configurações.");
             }}
           />
         </>
@@ -273,7 +273,7 @@ function NovoEstudio({ aoCancelar, aoCriar }: { aoCancelar: () => void; aoCriar:
         secureTextEntry
         autoComplete="new-password"
       />
-      <Txt variante="legenda">No primeiro acesso o administrador cadastra o aplicativo autenticador (MFA).</Txt>
+      <Txt variante="legenda">O administrador pode ativar a verificação em duas etapas (MFA) em Configurações.</Txt>
       {erro ? <Aviso texto={erro} /> : null}
       <Botao titulo="Criar estúdio" onPress={() => void salvar()} carregando={enviando} />
       <Botao titulo="Cancelar" variante="secundario" onPress={aoCancelar} />

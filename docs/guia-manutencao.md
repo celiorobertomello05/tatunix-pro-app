@@ -35,7 +35,7 @@ src/theme          cores, fontes, medidas
 | ADMIN | tudo do próprio estúdio; decidir orçamentos; gerenciar tatuadores | outro estúdio; mudar o próprio plano |
 | TATUADOR | própria agenda, clientes do estúdio, enviar orçamentos, próprios ganhos | caixa, estoque, relatórios; alterar sessão concluída |
 
-Todos precisam do código do autenticador (sessão `aal2`).
+O código do autenticador (sessão `aal2`) só é pedido de quem ativou a verificação em duas etapas em Configurações.
 
 ---
 

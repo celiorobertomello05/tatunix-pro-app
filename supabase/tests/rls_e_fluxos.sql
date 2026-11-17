@@ -26,6 +26,19 @@ insert into public.cliente (estudio_id, nome) values ('00000000-0000-0000-0000-0
 
 set local role authenticated;
 
+-- ---------------------------------------------------------------- MFA OPCIONAL
+-- Sem autenticador cadastrado, a senha basta (aal1).
+select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
+insert into res values
+  ('sem autenticador: MFA não exigido', public.meu_acesso() ->> 'mfa_exigido', 'false'),
+  ('sem autenticador: entra só com senha', ((select count(*) from public.cliente) > 0)::text, 'true');
+
+-- Daqui em diante as contas de demonstração têm autenticador confirmado: o código passa a ser exigido.
+reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+select gen_random_uuid(), id, 'teste', 'totp', 'verified', now(), now(), 'TESTE' from contas;
+set local role authenticated;
+
 -- ---------------------------------------------------------------- TATUADOR
 select pg_temp.como('tatuador@demo.tatunix.example', 'aal1');
 insert into res values
