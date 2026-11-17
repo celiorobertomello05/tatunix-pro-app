@@ -20,17 +20,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Sem os segredos o backup é pulado com um aviso (em vez de falhar todo dia).
+      # Rodando à mão (workflow_dispatch) a falta deles continua sendo erro.
       - name: Conferir segredos
+        id: segredos
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "Configure SUPABASE_DB_URL e BACKUP_PASSPHRASE nos segredos do repositório." >&2
+          if [ -n "$SUPABASE_DB_URL" ] && [ -n "$BACKUP_PASSPHRASE" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          MSG="Backup NÃO feito: configure SUPABASE_DB_URL e BACKUP_PASSPHRASE nos segredos do repositório (docs/backups.md)."
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "::error::$MSG"
             exit 1
           fi
+          echo "::warning::$MSG"
 
       - name: Instalar cliente do Postgres 17
+        if: steps.segredos.outputs.ok == 'true'
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
@@ -38,6 +49,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
 
       - name: Gerar e cifrar o dump
+        if: steps.segredos.outputs.ok == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
@@ -57,6 +69,7 @@ jobs:
           echo "ARQ=$ARQ.gpg" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
+        if: steps.segredos.outputs.ok == 'true'
         with:
           name: backup-${{ github.run_id }}
           path: ${{ env.ARQ }}
