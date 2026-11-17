@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import Svg, { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
 import { colors } from "../theme";
 
@@ -31,10 +32,19 @@ export type NomeIcone =
   | "check"
   | "cartao";
 
+/**
+ * Ícone decorativo: o leitor de tela ignora (o texto ao lado já diz o que é).
+ * Na web o Svg vira um <svg> comum, que só entende aria-hidden; no celular valem as props nativas.
+ */
+const ESCONDIDO_DO_LEITOR =
+  Platform.OS === "web"
+    ? { "aria-hidden": true }
+    : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
+
 export function Icone({ nome, tamanho = 16, cor = colors.text3 }: { nome: NomeIcone; tamanho?: number; cor?: string }) {
   const p = { stroke: cor, strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
   return (
-    <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg width={tamanho} height={tamanho} viewBox="0 0 24 24" {...ESCONDIDO_DO_LEITOR}>
       {desenho(nome, p)}
     </Svg>
   );
