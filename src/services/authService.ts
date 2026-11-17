@@ -25,7 +25,7 @@ export async function entrar(email: string, senha: string, captchaToken?: string
  * Login com Google (OAuth + PKCE). Fica desligado até EXPO_PUBLIC_GOOGLE_LOGIN=true.
  * Não abre cadastro: com "Allow new users to sign up" desligado, só entra quem já tem
  * conta com o mesmo e-mail (o Supabase liga a identidade Google à conta existente).
- * O MFA continua obrigatório depois. Abre o Google numa janela (web) ou no navegador
+ * Se a conta ativou o MFA, o código continua sendo pedido depois. Abre o Google numa janela (web) ou no navegador
  * do sistema (Android), sem sair da página — assim a sessão só em memória da web não se perde.
  * Devolve false se a pessoa desistir.
  */
@@ -106,7 +106,8 @@ export async function carregarAcesso(): Promise<MeuAcesso | null> {
 }
 
 // ---------------------------------------------------------------------------
-// MFA (TOTP) — obrigatório para todos os perfis; o RLS exige sessão aal2.
+// MFA (TOTP) — opcional: cada conta ativa em Configurações. Quem ativou
+// precisa da sessão aal2 (o RLS confere); quem não ativou entra só com a senha.
 // ---------------------------------------------------------------------------
 
 /** Fator TOTP já confirmado da conta, se houver. */
@@ -141,4 +142,18 @@ export async function iniciarCadastroTotp(): Promise<CadastroTotp> {
 export async function verificarTotp(fatorId: string, codigo: string) {
   const { error } = await requireSupabase().auth.mfa.challengeAndVerify({ factorId: fatorId, code: codigo.trim() });
   if (error) throw error;
+}
+
+/**
+ * Desliga a verificação em duas etapas da própria conta (remove os fatores TOTP).
+ * O Supabase só aceita numa sessão aal2, ou seja, depois de ter digitado o código.
+ */
+export async function desativarTotp() {
+  const db = requireSupabase();
+  const { data, error } = await db.auth.mfa.listFactors();
+  if (error) throw error;
+  for (const f of data.all.filter((x) => x.factor_type === "totp")) {
+    const { error: e } = await db.auth.mfa.unenroll({ factorId: f.id });
+    if (e) throw e;
+  }
 }

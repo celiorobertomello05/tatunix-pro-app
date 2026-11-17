@@ -27,7 +27,7 @@ Não há servidor próprio, ao contrário da versão Java (Spring Boot). O app f
 | `ADMIN` | dono do estúdio | vê o estúdio inteiro: agenda, clientes, profissionais, orçamentos, financeiro, caixa, relatórios, estoque, marketing e avaliações |
 | `TATUADOR` | profissional do estúdio | vê a própria agenda e os próprios ganhos, envia orçamentos, atende clientes |
 
-Todos os perfis (SUPER_ADMIN, ADMIN e TATUADOR) só recebem dados com sessão `aal2`, ou seja, depois do código do autenticador.
+A verificação em duas etapas é opcional para todos os perfis (ativada em Configurações). Quem tem um autenticador confirmado só recebe dados com sessão `aal2`, ou seja, depois do código; quem não ativou entra só com a senha (`private.mfa_exigido()`).
 
 ## Como o acesso é decidido
 

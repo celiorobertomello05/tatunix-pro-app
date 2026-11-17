@@ -123,7 +123,7 @@ function AcessoTatuador({
             titulo="Resetar verificação em duas etapas"
             confirmacao="Use se o tatuador perdeu o celular. Ele cadastra outro autenticador no próximo login."
             onConfirm={() =>
-              void executar(() => contas.resetarMfa(tatuador.usuarioId!), "Autenticador removido; o tatuador cadastra outro ao entrar.")
+              void executar(() => contas.resetarMfa(tatuador.usuarioId!), "Autenticador removido; o tatuador entra só com a senha e pode ativar de novo em Configurações.")
             }
           />
         ) : null}

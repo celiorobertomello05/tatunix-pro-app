@@ -16,7 +16,7 @@ Cada perfil vê só o que é dele: o menu muda conforme o perfil, e o banco conf
 |---|---|
 | **Login** | e-mail e senha, CAPTCHA (quando ligado) e link para a política de privacidade |
 | **Política de privacidade (LGPD)** | quais dados, para quê, com quem e direitos do titular |
-| **Verificação em duas etapas** | todos os perfis: cadastro do autenticador (QR code ou chave) na primeira vez; depois, só o código |
+| **Verificação em duas etapas** | só para quem ativou: pede o código do autenticador no login. Ativar/desativar (QR code ou chave) fica em Configurações |
 | **Acesso indisponível** | conta desativada, estúdio bloqueado ou licença vencida, com o motivo |
 
 ## Super admin
