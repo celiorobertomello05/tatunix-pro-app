@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: read
+  # O gitleaks lista os commits do PR pela API; sem isto o passo falha com 403 em pull_request.
+  pull-requests: read
 
 jobs:
   verificar:
