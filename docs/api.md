@@ -5,7 +5,7 @@ O app usa o Supabase de três formas:
 - **funções** (RPC, `supabase.rpc(...)`);
 - a **Edge Function `contas`**.
 
-Os erros de regra chegam como `REGRA: texto para o usuário`, e o app mostra só esse texto (`src/utils/errors.ts`).
+Os erros de regra chegam como `REGRA: texto para o usuário`, e o app mostra só esse texto (`src/shared/utils/errors.ts`).
 
 Legenda dos perfis: **S** = SUPER_ADMIN, **A** = ADMIN, **T** = TATUADOR. O MFA é opcional; quem ativou precisa da sessão `aal2`.
 

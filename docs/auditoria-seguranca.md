@@ -1,6 +1,6 @@
 # Auditoria de segurança — app Expo + Supabase
 
-Data: 15/11/2026.
+Primeira auditoria: 15/11/2026. Revisão: 17/11/2026 (logo abaixo).
 
 Como foi feita:
 - verificadores do Supabase (Security e Performance Advisors);
@@ -12,6 +12,25 @@ Referências: a mesma checklist de 20 itens e os pilares da Fortinet usados na v
 
 Legenda: ✅ atende · 🔧 corrigido nesta auditoria · ⚠️ risco aceito · ⏳ pendente (depende de conta externa ou plano pago)
 
+## Revisão de 17/11/2026
+
+Feita com as skills de segurança e de arquitetura do Obsidian: `audit-rls`, `audit-policies`, `audit-rpc-functions`, `audit-sensitive-columns`, `audit-storage`, `audit-auth`, `audit-realtime`, `audit-api-exposure`, `security-audit`, `codigo-seguro`, `desenvolvimento-seguro`, `clean-architecture`, `kent-beck-style`, `codigo-limpo`, `patterns-and-refactoring`, `frontend-conventions` e `arquitetura-software`.
+
+**Como:** Security e Performance Advisors do Supabase; consultas só de leitura ao catálogo do Postgres (RLS, policies, grants por papel, funções `security definer`, buckets, Realtime); leitura do código (segredos, WebView, `Linking`, variáveis de ambiente, logs); `pnpm audit --prod`; testes do banco (`supabase/tests/`) e do app (`pnpm test`); todas as telas abertas nos 3 perfis em 1280px e 375px.
+
+**O que está em ordem:** RLS e policies em todas as tabelas; nenhuma tabela liberada para o `anon`; nenhuma policy `true`; todas as funções `security definer` com `search_path` fixo; buckets privados com tamanho e tipo limitados; Realtime só em `notificacao`; colunas de CPF/RG fora dos grants; sem segredos no código nem no histórico; `pnpm audit` limpo; migrations do repositório iguais às do banco.
+
+| ID | Achado | Gravidade | Correção | Teste |
+|---|---|---|---|---|
+| AU-07 | 20 funções do esquema `private` com EXECUTE para PUBLIC (padrão do Postgres). O `anon` não tem USAGE no esquema, então não as alcançava | baixa (endurecimento) | migration `20261117000001_privilegio_minimo_private.sql` (aplicada): sem PUBLIC; auxiliares só para `authenticated` e `service_role` | `auditoria_2026_11_17.sql` (4/4) |
+| AU-08 | A WebView do CAPTCHA no Android navegava para qualquer `https://` e abria janelas novas (OWASP Mobile) | baixa | `onShouldStartLoadWithRequest` só aceita a própria página e `challenges.cloudflare.com`; `setSupportMultipleWindows={false}` | revisão de código |
+| AU-09 | Ícones mandavam props só de Android/iOS para o `<svg>` da web: erro do React no console em toda tela | qualidade | `aria-hidden` na web e props nativas no celular | console limpo nas 3 contas |
+| AU-10 | Testes do banco quebrados: conflito de horário dependia de uma sessão "hoje" nos dados de demonstração; checagem do CPF cifrado falhava com o byte 0x00 | qualidade | o teste cria as duas sessões; o CPF é procurado direto nos bytes cifrados | `rls_e_fluxos.sql` (30/30), `etapa4_apoio.sql` (17/17) |
+
+**Riscos aceitos (continuam):** MFA opcional (decisão do autor em 16/11; ativar ao menos para os ADMIN); RPCs `security definer` chamáveis por contas logadas (é o caminho das regras, cada uma confere perfil, estúdio e dono); proteção contra senhas vazadas só no plano Pro; índices ainda sem uso (volume baixo).
+
+**Pendências que dependem do autor:** segredos do backup no GitHub (`SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`); widget do Turnstile; `TATUNIX_ORIGENS` e cabeçalhos CSP/HSTS no deploy web.
+
 ## Checklist de 20 itens
 
 | # | Item | Status | Como está |
@@ -22,7 +41,7 @@ Legenda: ✅ atende · 🔧 corrigido nesta auditoria · ⚠️ risco aceito · 
 | 4 | RLS | ✅ | RLS em todas as tabelas e grants por coluna. Testes de isolamento entre estúdios e entre perfis. |
 | 5 | Criptografia de dados | ✅ | CPF/RG com `pgp_sym_encrypt` (AES-256) e chave no Vault, com rotação (`private.rotacionar_chave_pii`). HTTPS do Supabase. |
 | 6 | Autenticação no servidor | ✅ | O perfil, o estúdio e o MFA vêm do banco (`meu_acesso`) e nunca do app. A Edge Function confere tudo pelo token. |
-| 7 | Restringir acessos | 🔧 | **MFA obrigatório para todos os perfis** (antes, só para os administradores). Conta desativada ou licença vencida corta o acesso na hora. **AU-01:** sessão concluída travada para o tatuador. |
+| 7 | Restringir acessos | ⚠️ | MFA **opcional** desde 16/11/2026, por decisão do autor (cada conta ativa em Configurações; quem ativou só recebe dados com `aal2`). Conta desativada ou licença vencida corta o acesso na hora. **AU-01:** sessão concluída travada para o tatuador. |
 | 8 | Bloquear mass assignment | 🔧 | Grants por coluna e triggers que fixam o estúdio e protegem plano/perfil. **AU-02:** `foto_path` só aponta para o arquivo da própria conta. |
 | 9 | Proteger cookies | ✅ | Não há cookies nem `localStorage`: na web a sessão fica só em memória; no Android, no Keystore. |
 | 10 | Hash nas senhas | ✅ | bcrypt do Supabase Auth; senha mínima de 10 caracteres no painel e no app. |
@@ -35,7 +54,7 @@ Legenda: ✅ atende · 🔧 corrigido nesta auditoria · ⚠️ risco aceito · 
 | 17 | Enxugar respostas da API | ✅ | `select` com colunas explícitas; colunas cifradas fora dos grants. |
 | 18 | Cabeçalhos de segurança | ⚠️ | A API é do Supabase (cabeçalhos dele). No site web, os cabeçalhos (CSP, HSTS) se configuram na hospedagem: [deploy.md](deploy.md). |
 | 19 | Forçar HTTPS | ✅ | O Supabase só aceita HTTPS; a hospedagem web também deve forçar. |
-| 20 | Varredura de dependências | ⚠️ | 1 alerta moderado (`minimatch`, ReDoS) dentro de `@expo/fingerprint`, ferramenta de build que não vai para o app. Nenhum alto ou crítico. |
+| 20 | Varredura de dependências | ✅ | `pnpm audit --prod`: nenhuma vulnerabilidade (o alerta do `minimatch` foi resolvido com override do pnpm). A CI roda o audit e o gitleaks em todo push e PR. |
 
 ## Achados e correções desta auditoria
 
@@ -45,7 +64,7 @@ Legenda: ✅ atende · 🔧 corrigido nesta auditoria · ⚠️ risco aceito · 
 | AU-02 | Um usuário podia gravar em `foto_path` o caminho da foto de outra pessoa | baixa | `proteger_campos_perfil` exige `<pasta>/<id da própria conta>.<ext>` | idem |
 | AU-03 | 5 policies recalculavam `auth.uid()` a cada linha (lento com muitos dados) | desempenho | `(select auth.uid())` nas policies | Performance Advisor limpo |
 | AU-04 | 6 chaves estrangeiras sem índice | desempenho | índices em `anexo`, `avaliacao` e `item_estoque` | idem |
-| AU-05 | Tatuador entrava sem segundo fator e via CPF/RG de clientes | média | MFA obrigatório para todos os perfis; o ADMIN reseta o MFA do tatuador | `rls_e_fluxos.sql` |
+| AU-05 | Tatuador entrava sem segundo fator e via CPF/RG de clientes | média | MFA obrigatório para todos os perfis; o ADMIN reseta o MFA do tatuador. **Revertido em 16/11** (MFA opcional, decisão do autor): risco aceito, ver a revisão de 17/11 | `rls_e_fluxos.sql` |
 | AU-06 | A CORS da Edge Function aceitava qualquer origem | baixa | variável `TATUNIX_ORIGENS` (defina no deploy web) | preflight conferido |
 
 ## Avisos do Supabase aceitos
@@ -60,7 +79,7 @@ Legenda: ✅ atende · 🔧 corrigido nesta auditoria · ⚠️ risco aceito · 
 
 | Pilar | Situação |
 |---|---|
-| Identidade e acesso | ✅ MFA para todos, desprovisionamento imediato, privilégio mínimo por perfil e dono |
+| Identidade e acesso | ⚠️ MFA opcional (recomendado ativar, sobretudo ADMIN), desprovisionamento imediato, privilégio mínimo por perfil e dono |
 | Isolamento entre locatários | ✅ RLS e testes de isolamento |
 | Segurança das APIs | ✅ RPCs validadas; a Edge Function confere o token e o MFA e tem CORS configurável |
 | Configuração segura | ✅ migrations versionadas, `.env.example`, configuração do Auth documentada |

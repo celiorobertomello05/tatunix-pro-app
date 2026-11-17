@@ -8,8 +8,8 @@ import {
 } from "@expo-google-fonts/inter";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Carregando } from "./src/components/ui";
-import TatunixApp from "./src/application/TatunixApp";
+import { Carregando } from "./src/shared/ui";
+import TatunixApp from "./src/app/TatunixApp";
 
 export default function App() {
   // Mesma fonte da versão web (Inter). Se falhar, segue com a fonte do sistema.

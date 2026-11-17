@@ -6,14 +6,20 @@
 - Não é React web/Vite: nada de DOM, CSS web, `localStorage` ou dependências de navegador.
 - Textos, comentários e documentação em português.
 
-## Estrutura
-- `src/domain/`: modelos e regras puras; não importa React, Supabase ou Expo.
-- `src/services/`: acesso ao Supabase. Telas nunca chamam o Supabase direto.
-- `src/store/`: estado e orquestração (`useApp`).
-- `src/screens/`: telas; componentes visuais em `src/components/`.
-- `src/theme/`: tokens visuais (preto e dourado da marca).
-- `src/lib/`: cliente Supabase e armazenamento seguro da sessão.
+## Estrutura (por funcionalidade, camadas dentro de cada uma)
+- `src/app/`: composição. `TatunixApp`, `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra lateral e superior). Só aqui todas as funcionalidades se conhecem.
+- `src/features/<funcionalidade>/`: `acesso`, `agenda`, `clientes`, `orcamentos`, `financeiro`, `painel`, `cadastros`, `apoio`, `notificacoes`, `configuracoes`, `arquivos`. Dentro de cada uma:
+  - `domain/` (`.ts`): regras puras; não importa React, Supabase nem Expo. Testado direto no Node (`tests/`).
+  - `services/` (`.ts`): acesso ao Supabase. Telas e componentes nunca chamam o Supabase direto.
+  - `screens/` (`.tsx`): uma tela por arquivo, com só o que é dela.
+  - `components/` (`.tsx`): formulários, fichas e blocos da funcionalidade (mais de ~40 linhas sai da tela).
+- `src/shared/`: o que não pertence a nenhuma funcionalidade. `ui/` (componentes e ícones), `theme/` (tokens preto e dourado), `hooks/` (`useLarguraTela`, `useMensagens`), `lib/` (cliente Supabase e sessão segura), `config/`, `utils/`, `domain/` (`models.ts` e `datas.ts`).
 - `supabase/migrations/`: schema, RLS e funções. Nunca edite uma migration já aplicada: crie outra.
+
+### Regras de dependência (conferir com `rg` antes do PR)
+- `shared` não importa `features` nem `app`; `features` não importam `app`.
+- Entre funcionalidades: pode importar o `domain/` (puro) de outra e a sessão (`acesso/store/AppStore`). Serviços e componentes de outra só nestes casos conhecidos: `painel` agrega `financeiro` e `cadastros`; `agenda` busca clientes e `clientes` mostra o histórico de sessões; `configuracoes` usa `cadastros` e `arquivos`; telas usam `arquivos/components` (`Anexos`, `Avatar`). Ninguém importa `painel`.
+- Layout responsivo só por `useLarguraTela` (compacto < 600px, largo ≥ 900px) e tokens de `shared/theme`; toque mínimo de 44px no celular (`ALVO_TOQUE`).
 
 ## Segurança obrigatória
 - Nunca expor, registrar ou versionar `service_role`, senhas ou valores do `.env`.

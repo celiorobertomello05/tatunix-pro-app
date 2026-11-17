@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { instante, limitesDoDia, partesSP, problemaNoHorario, somarDias } from "../src/domain/agenda.ts";
-import { cpfValido, dataBrParaIso, linkWhatsapp, mascararCpf } from "../src/domain/documentos.ts";
-import { estudioPodeDecidir, problemaNoOrcamento, tatuadorPodeAlterar } from "../src/domain/orcamento.ts";
+import { problemaNoHorario } from "../src/features/agenda/domain/agenda.ts";
+import { instante, limitesDoDia, partesSP, somarDias } from "../src/shared/domain/datas.ts";
+import { cpfValido, dataBrParaIso, linkWhatsapp, mascararCpf } from "../src/features/clientes/domain/documentos.ts";
+import { estudioPodeDecidir, problemaNoOrcamento, tatuadorPodeAlterar } from "../src/features/orcamentos/domain/orcamento.ts";
 
 test("agenda: instante em São Paulo e limites do dia", () => {
   assert.equal(instante("2026-11-11", "15:00"), "2026-11-11T15:00:00-03:00");

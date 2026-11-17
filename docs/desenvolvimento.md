@@ -70,12 +70,12 @@ Testes do banco: cole cada arquivo de `supabase/tests/` no SQL Editor do Supabas
 
 - **Mudança de banco:** crie uma migration nova em `supabase/migrations/` com data e hora no nome. Nunca edite uma migration já aplicada. Aplique com o Supabase CLI ou pelo SQL Editor.
 - **Edge Function:** depois de alterar `supabase/functions/contas/`, publique com `supabase functions deploy contas`.
-- **Regras de negócio:** ficam no servidor (RPC/trigger com `REGRA: …`); no app só há validação para ajudar o usuário. Regras puras do app ficam em `src/domain` e ganham teste em `tests/`.
+- **Regras de negócio:** ficam no servidor (RPC/trigger com `REGRA: …`); no app só há validação para ajudar o usuário. Regras puras do app ficam no `domain/` de cada funcionalidade (ou em `src/shared/domain`) e ganham teste em `tests/`.
 
 ## Convenções
 
 - Textos, comentários e documentação em português.
-- Cores, fontes e medidas só de `src/theme`; componentes de `src/components/ui`.
-- Telas usam `services/`, nunca o Supabase direto.
+- Cores, fontes e medidas só de `src/shared/theme`; componentes de `src/shared/ui`.
+- Telas usam o `services/` da funcionalidade, nunca o Supabase direto.
 - Nada de dados pessoais reais no repositório.
 - Mais regras para quem mexe no código: [../AGENTS.md](../AGENTS.md).

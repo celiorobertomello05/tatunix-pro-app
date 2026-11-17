@@ -56,10 +56,15 @@ insert into res values
 insert into res select 'tatuador: envia orçamento',
   (public.orcamento_enviar('Cliente X', 'Dragão', 'Costas', 30, 40, 2500, '3 sessões', null) is not null)::text, 'true';
 
+-- Duas sessões sobrepostas daqui a 30 dias: não depende dos dados de demonstração.
+insert into public.agendamento (tatuador_id, cliente_id, inicio, fim)
+select t.id, c.id, (private.hoje() + 30 + time '16:00') at time zone 'America/Sao_Paulo',
+       (private.hoje() + 30 + time '18:00') at time zone 'America/Sao_Paulo'
+  from public.tatuador t, public.cliente c where c.nome = 'Cliente Fictício Um' limit 1;
 do $$ begin
   insert into public.agendamento (tatuador_id, cliente_id, inicio, fim)
-  select t.id, c.id, (private.hoje() + time '16:00') at time zone 'America/Sao_Paulo',
-         (private.hoje() + time '18:00') at time zone 'America/Sao_Paulo'
+  select t.id, c.id, (private.hoje() + 30 + time '17:00') at time zone 'America/Sao_Paulo',
+         (private.hoje() + 30 + time '19:00') at time zone 'America/Sao_Paulo'
     from public.tatuador t, public.cliente c where c.nome = 'Cliente Fictício Um' limit 1;
   insert into res values ('agenda: conflito de horário bloqueado', 'não bloqueou', '23P01');
 exception when exclusion_violation then insert into res values ('agenda: conflito de horário bloqueado', '23P01', '23P01');
@@ -146,7 +151,7 @@ end $$;
 
 reset role;
 insert into res values ('cpf: cifrado em repouso',
-  (select (convert_from(cpf_cifrado, 'LATIN1') not like '%123.456%')::text from public.cliente where nome = 'Cliente Fictício Um'), 'true');
+  (select (position(convert_to('123.456', 'UTF8') in cpf_cifrado) = 0)::text from public.cliente where nome = 'Cliente Fictício Um'), 'true');
 
 select teste, obtido = esperado as ok, obtido, esperado from res;
 rollback;

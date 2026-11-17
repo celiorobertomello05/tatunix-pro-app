@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { problemaNoArquivo, TIPOS_ANEXO, TIPOS_FOTO, LIMITE_ANEXO, LIMITE_FOTO } from "../src/domain/arquivos.ts";
-import { abaixoDoMinimo } from "../src/domain/estoque.ts";
+import { problemaNoArquivo, TIPOS_ANEXO, TIPOS_FOTO, LIMITE_ANEXO, LIMITE_FOTO } from "../src/features/arquivos/domain/arquivos.ts";
+import { abaixoDoMinimo } from "../src/features/apoio/domain/estoque.ts";
 
 test("estoque: alerta quando a quantidade chega ao mínimo", () => {
   assert.ok(abaixoDoMinimo({ quantidade: 5, estoqueMinimo: 5 }));
