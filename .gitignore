@@ -30,3 +30,7 @@ supabase/.branches/
 # Projetos nativos gerados por prebuild (fonte: app.config.ts)
 /android
 /ios
+
+# Configurações locais de ferramentas de IA (não fazem parte do projeto)
+.claude/
+CLAUDE.md

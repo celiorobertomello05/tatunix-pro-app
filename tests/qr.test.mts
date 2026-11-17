@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { caminhoQr } from "../src/domain/qr.ts";
+import { caminhoQr } from "../src/features/acesso/domain/qr.ts";
 
 test("QR: matriz quadrada com margem e módulos 1×1", () => {
   const { tamanho, d } = caminhoQr("otpauth://totp/Tatunix%20Pro:teste?secret=JBSWY3DPEHPK3PXP&issuer=Tatunix");

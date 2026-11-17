@@ -1,7 +1,7 @@
 // Testes das regras puras de acesso (node --test, com remoção de tipos do Node 22.18+).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { diasParaVencer, etapaDoAcesso, PLANOS } from "../src/domain/acesso.ts";
+import { diasParaVencer, etapaDoAcesso, PLANOS } from "../src/features/acesso/domain/acesso.ts";
 
 const base = {
   usuarioId: "u1",

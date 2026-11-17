@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { limitesDoMes, mesDaData, nomeDoMes, progressoMeta, somarMeses } from "../src/domain/financeiro.ts";
+import { limitesDoMes, mesDaData, nomeDoMes, progressoMeta, somarMeses } from "../src/features/financeiro/domain/financeiro.ts";
 
 test("meses: navegação, nome e limites", () => {
   assert.deepEqual(mesDaData("2026-11-11"), { ano: 2026, mes: 11 });

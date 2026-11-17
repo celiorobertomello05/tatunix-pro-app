@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOME_ROTA, menuDoPerfil, rotaPermitida, secoesDoPerfil } from "../src/domain/navegacao.ts";
-import { numeroOuNulo, problemaNaSenha } from "../src/utils/validation.ts";
+import { NOME_ROTA, menuDoPerfil, rotaPermitida, secoesDoPerfil } from "../src/app/navegacao.ts";
+import { numeroOuNulo, problemaNaSenha } from "../src/shared/utils/validation.ts";
 
 test("menu por perfil (mesma ordem e nomes da versão web)", () => {
   assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "auditoria", "configuracoes"]);
