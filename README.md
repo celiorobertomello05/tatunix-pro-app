@@ -92,7 +92,7 @@ pnpm test
 - [Auditoria de segurança](docs/auditoria-seguranca.md)
 - [Segurança](SECURITY.md)
 
-O visual segue a versão web (Java): preto e dourado, fonte Inter, papéis de parede de tatuagem e barra lateral com o grupo "Gestão".
+O visual segue a versão web (Java): preto e dourado, fonte Inter, papéis de parede de tatuagem; a navegação é uma barra inferior, como nos apps de celular (no celular, 4 telas principais e o botão "Mais").
 
 ## Licença
 

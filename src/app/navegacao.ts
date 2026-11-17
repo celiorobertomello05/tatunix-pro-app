@@ -64,6 +64,31 @@ const EXTRAS: Record<Perfil, Rota[]> = {
   TATUADOR: ["notificacoes"],
 };
 
+/** Telas que ficam direto na barra inferior quando nem todas cabem; o resto vai para "Mais". */
+const PRINCIPAIS: Record<Perfil, Rota[]> = {
+  SUPER_ADMIN: ["painel", "estudios", "auditoria", "configuracoes"],
+  ADMIN: ["painel", "agenda", "clientes", "orcamentos"],
+  TATUADOR: ["painel", "agenda", "clientes", "orcamentos"],
+};
+
+export interface AbasDoPerfil {
+  /** Botões da barra inferior, na ordem do menu. */
+  abas: Rota[];
+  /** O que vai para a folha "Mais", com os grupos do menu; vazio quando todas cabem. */
+  mais: SecaoMenu[];
+}
+
+/** Divide o menu entre a barra inferior e o "Mais", conforme quantos botões cabem na largura. */
+export function abasDoPerfil(perfil: Perfil, cabem: number): AbasDoPerfil {
+  const todas = SECOES[perfil].flatMap((s) => s.rotas);
+  if (todas.length <= cabem) return { abas: todas, mais: [] };
+  const abas = PRINCIPAIS[perfil];
+  const mais = SECOES[perfil]
+    .map((s) => ({ titulo: s.titulo, rotas: s.rotas.filter((r) => !abas.includes(r)) }))
+    .filter((s) => s.rotas.length > 0);
+  return { abas, mais };
+}
+
 export function secoesDoPerfil(perfil: Perfil): SecaoMenu[] {
   return SECOES[perfil];
 }

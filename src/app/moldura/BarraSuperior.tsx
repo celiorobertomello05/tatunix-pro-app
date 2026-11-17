@@ -4,13 +4,12 @@ import { ALVO_TOQUE, colors, fonts, radius, spacing } from "../../shared/theme";
 import { Avatar } from "../../features/arquivos/components/Avatar";
 import { Icone } from "../../shared/ui/Icone";
 
-/** Barra superior: caminho da página, sino de notificações, saudação e Sair. No celular, botão ☰. */
+/** Barra superior: selo do estúdio, caminho da página, sino de notificações, saudação e Sair. */
 export function BarraSuperior({
   acesso,
   pagina,
   naoLidas,
   compacto,
-  aoAbrirMenu,
   aoAbrirNotificacoes,
   aoSair,
 }: {
@@ -18,7 +17,6 @@ export function BarraSuperior({
   pagina: string;
   naoLidas: number | null;
   compacto: boolean;
-  aoAbrirMenu: () => void;
   aoAbrirNotificacoes: () => void;
   aoSair: () => void;
 }) {
@@ -26,11 +24,9 @@ export function BarraSuperior({
   return (
     <View style={[styles.topo, compacto ? styles.topoCompacto : null]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, flexShrink: 1 }}>
-        {compacto ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Abrir menu" onPress={aoAbrirMenu} style={[styles.botaoIcone, styles.toque]}>
-            <Icone nome="menu" tamanho={18} cor={colors.text} />
-          </Pressable>
-        ) : null}
+        <View style={styles.selo} accessibilityLabel={base}>
+          <Text style={styles.seloTexto}>{base.charAt(0).toUpperCase()}</Text>
+        </View>
         <Text style={styles.caminho} numberOfLines={1}>
           {compacto ? null : <Text style={{ color: colors.text3 }}>{base}  /  </Text>}
           <Text style={{ color: colors.text, fontFamily: fonts.semibold }}>{pagina}</Text>
@@ -74,6 +70,17 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(9,9,11,0.75)",
   },
   topoCompacto: { paddingHorizontal: spacing.lg },
+  selo: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primarySubtle,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  seloTexto: { color: colors.primary, fontFamily: fonts.bold, fontSize: 14 },
   toque: { width: ALVO_TOQUE, height: ALVO_TOQUE },
   sairCompacto: { minHeight: ALVO_TOQUE, justifyContent: "center", paddingHorizontal: spacing.lg },
   caminho: { fontFamily: fonts.regular, fontSize: 13, flexShrink: 1 },

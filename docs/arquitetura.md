@@ -45,7 +45,7 @@ Organizado **por funcionalidade**, com as camadas da Clean Architecture dentro d
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/app` | composição: `TatunixApp` (etapa login → MFA → painel), `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra lateral e superior) |
+| `src/app` | composição: `TatunixApp` (etapa login → MFA → painel), `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra superior e barra inferior) |
 | `src/features/<funcionalidade>/domain` | regras puras em `.ts` (sem React, Expo nem Supabase), cobertas por `pnpm test` |
 | `src/features/<funcionalidade>/services` | acesso ao Supabase em `.ts`; telas e componentes nunca chamam o Supabase direto |
 | `src/features/<funcionalidade>/screens` | uma tela por arquivo (`.tsx`) |
@@ -81,8 +81,8 @@ flowchart LR
 
 A área logada tem uma rota por tela (`src/app/navegacao.ts`), e o menu muda por perfil:
 
-- **Telas largas (≥ 900px):** barra lateral fixa de 240px, como na versão web.
-- **Celular:** a barra lateral vira menu suspenso, aberto pelo botão ☰.
+- **Barra inferior de navegação** (`app/moldura/BarraInferior.tsx`), no padrão de app: quando todas as telas do perfil cabem (`LARGURA_ABA` = 84px por botão), todas ficam na barra; senão ficam as 4 principais (`PRINCIPAIS` em `navegacao.ts`) e o botão **Mais** abre uma folha com o resto, mantendo o grupo "Gestão". A regra é a função pura `abasDoPerfil`, testada.
+- **Barra superior:** selo do estúdio, caminho da página (no computador), sino, "Olá, nome" e Sair.
 - **Notificações:** abrem pelo sino da barra superior, com o contador atualizado em tempo real.
 
 ### Fluxo de orçamento

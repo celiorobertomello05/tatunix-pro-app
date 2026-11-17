@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BarraLateral } from "./moldura/BarraLateral";
+import { BarraInferior } from "./moldura/BarraInferior";
 import { BarraSuperior } from "./moldura/BarraSuperior";
 import { Carregando, Fundo } from "../shared/ui";
 import { NOME_ROTA, rotaPermitida, temNotificacoes } from "./navegacao";
@@ -24,20 +24,19 @@ import TatuadoresScreen from "../features/cadastros/screens/TatuadoresScreen";
 import { aoMudarNotificacoes, contarNaoLidas } from "../features/notificacoes/services/notificacoesService";
 import { useApp } from "../features/acesso/store/AppStore";
 import { useLarguraTela } from "../shared/hooks/useLarguraTela";
-import { CONTENT_MAX_WIDTH, colors, spacing } from "../shared/theme";
+import { CONTENT_MAX_WIDTH, spacing } from "../shared/theme";
 
 const FUNDO_APP = require("../../assets/imagens/fundo-app.jpg");
 
 /**
- * Moldura da área logada, igual à versão web: barra lateral (240px) com o nome do estúdio,
- * menu com o grupo "Gestão" e o usuário no rodapé; barra superior com o caminho da página,
- * o sino de notificações, "Olá, nome" e Sair. No celular a barra lateral vira menu suspenso.
+ * Moldura da área logada, no padrão de app: barra superior (caminho da página, sino, "Olá, nome"
+ * e Sair), o conteúdo no meio e a barra inferior com as telas do perfil. No celular a barra
+ * mostra as 4 principais e o botão "Mais" abre o resto.
  */
 export default function AreaLogada() {
   const { acesso, sair } = useApp();
   const { largo } = useLarguraTela();
   const [rota, setRota] = useState<Rota>("painel");
-  const [menuAberto, setMenuAberto] = useState(false);
   const [naoLidas, setNaoLidas] = useState(0);
   const usuarioId = acesso?.usuarioId;
   const comSino = acesso?.perfil ? temNotificacoes(acesso.perfil) : false;
@@ -54,48 +53,29 @@ export default function AreaLogada() {
 
   if (!acesso?.perfil) return <Carregando />;
   const atual = rotaPermitida(acesso.perfil, rota);
-  const abrir = (r: Rota) => {
-    setRota(r);
-    setMenuAberto(false);
-  };
 
   return (
     <Fundo imagem={FUNDO_APP}>
-      <SafeAreaView style={{ flex: 1, flexDirection: "row" }}>
-        {largo ? <BarraLateral acesso={acesso} atual={atual} aoAbrir={abrir} /> : null}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <BarraSuperior
-            acesso={acesso}
-            pagina={NOME_ROTA[atual]}
-            naoLidas={comSino ? naoLidas : null}
-            compacto={!largo}
-            aoAbrirMenu={() => setMenuAberto(true)}
-            aoAbrirNotificacoes={() => abrir("notificacoes")}
-            aoSair={() => void sair()}
-          />
-          <ScrollView contentContainerStyle={{ padding: largo ? spacing.xxl : spacing.lg }} keyboardShouldPersistTaps="handled">
-            <View style={{ width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg }}>
-              <Conteudo rota={atual} />
-            </View>
-          </ScrollView>
-        </View>
-      </SafeAreaView>
-
-      {!largo ? (
-        <Modal visible={menuAberto} transparent animationType="fade" onRequestClose={() => setMenuAberto(false)}>
-          <View style={{ flex: 1, flexDirection: "row" }}>
-            <SafeAreaView style={{ backgroundColor: colors.sidebar, flexDirection: "row" }}>
-              <BarraLateral acesso={acesso} atual={atual} aoAbrir={abrir} aoFechar={() => setMenuAberto(false)} />
-            </SafeAreaView>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Fechar menu"
-              style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)" }}
-              onPress={() => setMenuAberto(false)}
-            />
+      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+        <BarraSuperior
+          acesso={acesso}
+          pagina={NOME_ROTA[atual]}
+          naoLidas={comSino ? naoLidas : null}
+          compacto={!largo}
+          aoAbrirNotificacoes={() => setRota("notificacoes")}
+          aoSair={() => void sair()}
+        />
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: largo ? spacing.xxl : spacing.lg }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={{ width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg }}>
+            <Conteudo rota={atual} />
           </View>
-        </Modal>
-      ) : null}
+        </ScrollView>
+        <BarraInferior acesso={acesso} atual={atual} aoAbrir={setRota} />
+      </SafeAreaView>
     </Fundo>
   );
 }
