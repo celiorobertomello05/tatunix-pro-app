@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BarraInferior } from "./moldura/BarraInferior";
 import { BarraSuperior } from "./moldura/BarraSuperior";
 import { Carregando, Fundo } from "../shared/ui";
-import { NOME_ROTA, rotaPermitida, temNotificacoes } from "./navegacao";
+import { rotaPermitida, temNotificacoes } from "./navegacao";
 import type { Rota } from "./navegacao";
 import AgendaScreen from "../features/agenda/screens/AgendaScreen";
 import AuditoriaScreen from "../features/apoio/screens/AuditoriaScreen";
@@ -29,12 +29,12 @@ import { CONTENT_MAX_WIDTH, spacing } from "../shared/theme";
 const FUNDO_APP = require("../../assets/imagens/fundo-app.jpg");
 
 /**
- * Moldura da área logada, no padrão de app: barra superior (caminho da página, sino, "Olá, nome"
- * e Sair), o conteúdo no meio e a barra inferior com as telas do perfil. No celular a barra
- * mostra as 4 principais e o botão "Mais" abre o resto.
+ * Moldura da área logada, no padrão de app: barra superior (logo e sino), o conteúdo no meio e a
+ * barra inferior com as telas do perfil. No celular a barra mostra as 4 principais e o botão
+ * "Mais" abre o resto. Sair fica em Configurações.
  */
 export default function AreaLogada() {
-  const { acesso, sair } = useApp();
+  const { acesso } = useApp();
   const { largo } = useLarguraTela();
   const [rota, setRota] = useState<Rota>("painel");
   const [naoLidas, setNaoLidas] = useState(0);
@@ -58,12 +58,9 @@ export default function AreaLogada() {
     <Fundo imagem={FUNDO_APP}>
       <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
         <BarraSuperior
-          acesso={acesso}
-          pagina={NOME_ROTA[atual]}
           naoLidas={comSino ? naoLidas : null}
           compacto={!largo}
           aoAbrirNotificacoes={() => setRota("notificacoes")}
-          aoSair={() => void sair()}
         />
         <ScrollView
           style={{ flex: 1 }}
