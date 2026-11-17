@@ -6,24 +6,57 @@ import { escolherImagem, trocarFoto } from "../../arquivos/services/arquivosServ
 import * as cadastros from "../../cadastros/services/cadastrosService";
 import { env } from "../../../shared/config/env";
 import { useApp } from "../../acesso/store/AppStore";
+import { NOME_PERFIL } from "../../acesso/domain/acesso";
 import { spacing } from "../../../shared/theme";
 import { mensagemAmigavel } from "../../../shared/utils/errors";
 import { problemaNaSenha } from "../../../shared/utils/validation";
 import { MinhaVerificacao } from "../../acesso/components/MinhaVerificacao";
 import { MeuEstudio } from "../components/MeuEstudio";
 
-/** Todos: nome, senha e, com EXPO_PUBLIC_MFA=true, verificação em duas etapas. ADMIN: também contato e metas do estúdio. */
+/**
+ * Perfil e configurações. Todos: conta (com o botão Sair), foto, nome, senha e, com EXPO_PUBLIC_MFA=true,
+ * verificação em duas etapas. ADMIN: também contato e metas do estúdio.
+ */
 export default function ConfiguracoesScreen() {
   const { acesso } = useApp();
   return (
     <>
       <Txt variante="pagina">Configurações</Txt>
+      <MinhaConta />
       <MinhaFoto />
       <MeuNome />
       <MinhaSenha />
       {env.mfa ? <MinhaVerificacao /> : null}
       {acesso?.perfil === "ADMIN" && acesso.estudioId ? <MeuEstudio estudioId={acesso.estudioId} /> : null}
     </>
+  );
+}
+
+/** Quem está logado e o único botão de Sair do app. */
+function MinhaConta() {
+  const { acesso, sair } = useApp();
+  const [saindo, setSaindo] = useState(false);
+  return (
+    <Cartao style={{ gap: spacing.md }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+        <Avatar nome={acesso?.nome ?? null} fotoPath={acesso?.fotoPath ?? null} tamanho={48} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variante="subtitulo">{acesso?.nome ?? ""}</Txt>
+          <Txt variante="legenda">
+            {acesso?.perfil ? NOME_PERFIL[acesso.perfil] : ""} · {acesso?.estudioNome ?? "Tatunix Pro"}
+          </Txt>
+        </View>
+      </View>
+      <Botao
+        titulo="Sair da conta"
+        variante="secundario"
+        carregando={saindo}
+        onPress={() => {
+          setSaindo(true);
+          void sair();
+        }}
+      />
+    </Cartao>
   );
 }
 

@@ -3,7 +3,7 @@
 O visual é o mesmo da versão web (Java):
 - preto `#09090B` com dourado `#D4A548` e a fonte Inter;
 - papéis de parede de tatuagem com camada escura por cima;
-- barra superior com o selo do estúdio, o caminho da página, o sino de notificações e "Olá, nome"; barra inferior com as telas do perfil;
+- barra superior só com a logo do app e o sino de notificações; barra inferior com as telas do perfil; o botão **Sair da conta** fica em Configurações, junto com o nome, o perfil e o estúdio;
 - cartões de indicador com rótulo em caixa alta e ícone.
 
 No celular, a barra inferior mostra as 4 telas principais e o botão "Mais", que abre as demais (com o grupo "Gestão").

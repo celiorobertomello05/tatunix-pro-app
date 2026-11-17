@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { NOME_PERFIL } from "../../features/acesso/domain/acesso";
 import { Avatar } from "../../features/arquivos/components/Avatar";
 import type { MeuAcesso } from "../../shared/domain/models";
 import { useLarguraTela } from "../../shared/hooks/useLarguraTela";
@@ -72,7 +73,7 @@ export function BarraInferior({ acesso, atual, aoAbrir }: { acesso: MeuAcesso; a
                   {acesso.nome}
                 </Text>
                 <Text style={styles.detalhe} numberOfLines={1}>
-                  {acesso.perfil} · {acesso.estudioNome ?? "Tatunix Pro"}
+                  {NOME_PERFIL[acesso.perfil!]} · {acesso.estudioNome ?? "Tatunix Pro"}
                 </Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => setMaisAberto(false)} style={styles.fechar}>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Tela } from "../../../shared/ui";
+import { Logo } from "../../../shared/ui/Logo";
 import { colors, fonts, radius, spacing } from "../../../shared/theme";
 
 const FUNDO_LOGIN = require("../../../../assets/imagens/fundo-login.jpg");
@@ -15,8 +16,7 @@ export function CartaoAcesso({ children, largura = 380 }: { children: ReactNode;
     <Tela centralizar fundo={FUNDO_LOGIN}>
       <View style={[styles.cartao, { maxWidth: largura }]}>
         <View style={styles.marcaBloco}>
-          <Text style={styles.marca}>TATUNIX</Text>
-          <Text style={styles.pro}>P R O</Text>
+          <Logo />
         </View>
         {children}
       </View>
@@ -64,9 +64,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderMd,
     backgroundColor: "rgba(18,18,23,0.92)",
   },
-  marcaBloco: { alignItems: "center", gap: 6, marginBottom: spacing.xs },
-  marca: { color: colors.primary, fontFamily: fonts.bold, fontSize: 28, letterSpacing: 2 },
-  pro: { color: colors.text2, fontFamily: fonts.regular, fontSize: 12, letterSpacing: 4 },
+  marcaBloco: { marginBottom: spacing.xs },
   titulo: { color: colors.text, fontFamily: fonts.bold, fontSize: 18, textAlign: "center" },
   texto: { color: colors.text2, fontFamily: fonts.regular, fontSize: 13, lineHeight: 19, textAlign: "center" },
   numero: {

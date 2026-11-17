@@ -82,7 +82,7 @@ flowchart LR
 A área logada tem uma rota por tela (`src/app/navegacao.ts`), e o menu muda por perfil:
 
 - **Barra inferior de navegação** (`app/moldura/BarraInferior.tsx`), no padrão de app: quando todas as telas do perfil cabem (`LARGURA_ABA` = 84px por botão), todas ficam na barra; senão ficam as 4 principais (`PRINCIPAIS` em `navegacao.ts`) e o botão **Mais** abre uma folha com o resto, mantendo o grupo "Gestão". A regra é a função pura `abasDoPerfil`, testada.
-- **Barra superior:** selo do estúdio, caminho da página (no computador), sino, "Olá, nome" e Sair.
+- **Barra superior:** só a logo do app (`shared/ui/Logo`) e o sino de notificações. A conta e o botão **Sair da conta** ficam em Configurações.
 - **Notificações:** abrem pelo sino da barra superior, com o contador atualizado em tempo real.
 
 ### Fluxo de orçamento
