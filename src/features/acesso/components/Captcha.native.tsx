@@ -24,6 +24,13 @@ callback:enviar,"expired-callback":function(){enviar("")},"error-callback":funct
 </script></body></html>`;
 }
 
+/** A WebView só carrega a própria página e o Turnstile; qualquer outro endereço é barrado. */
+const ORIGEM_TURNSTILE = "https://challenges.cloudflare.com/";
+
+function carregamentoPermitido(url: string): boolean {
+  return url === "about:blank" || url.startsWith(ORIGEM_TURNSTILE) || url.startsWith(env.turnstileBaseUrl);
+}
+
 export function Captcha({ aoMudarToken }: { aoMudarToken: (token: string | null) => void }) {
   if (!env.turnstileSiteKey) return null;
   return (
@@ -31,6 +38,8 @@ export function Captcha({ aoMudarToken }: { aoMudarToken: (token: string | null)
       <WebView
         originWhitelist={["https://*"]}
         source={{ html: pagina(env.turnstileSiteKey), baseUrl: env.turnstileBaseUrl }}
+        onShouldStartLoadWithRequest={(r) => carregamentoPermitido(r.url)}
+        setSupportMultipleWindows={false}
         onMessage={(e) => aoMudarToken(e.nativeEvent.data || null)}
         javaScriptEnabled
         style={{ backgroundColor: "transparent" }}
