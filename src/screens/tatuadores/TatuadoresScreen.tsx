@@ -12,6 +12,7 @@ import {
   Selo,
   Txt,
 } from "../../components/ui";
+import { env } from "../../config/env";
 import * as cadastros from "../../services/cadastrosService";
 import type { DadosTatuador, Tatuador } from "../../services/cadastrosService";
 import * as contas from "../../services/contasService";
@@ -118,10 +119,10 @@ function AcessoTatuador({
     return (
       <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
         <BotaoPequeno titulo={temAcesso ? "Redefinir senha" : "Criar acesso ao sistema"} onPress={() => setAberto(true)} />
-        {temAcesso ? (
+        {temAcesso && env.mfa ? (
           <BotaoConfirmar
             titulo="Resetar verificação em duas etapas"
-            confirmacao="Use se o tatuador perdeu o celular. Ele cadastra outro autenticador no próximo login."
+            confirmacao="Use se o tatuador perdeu o celular. Ele volta a entrar só com a senha."
             onConfirm={() =>
               void executar(() => contas.resetarMfa(tatuador.usuarioId!), "Autenticador removido; o tatuador entra só com a senha e pode ativar de novo em Configurações.")
             }
