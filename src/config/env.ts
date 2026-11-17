@@ -15,6 +15,12 @@ export const env = {
   /** Domínio cadastrado no Turnstile, usado pela WebView no Android. */
   /** Botão "Entrar com Google". Só ligue depois de configurar o provedor no Supabase (docs/plano.md, etapa 6). */
   googleLogin: process.env.EXPO_PUBLIC_GOOGLE_LOGIN === "true",
+  /**
+   * Opções de verificação em duas etapas (ativar em Configurações, resetar autenticador).
+   * Desligado = ninguém vê nada de autenticador (versão de teste). O banco continua
+   * exigindo o código de quem já tiver um autenticador cadastrado.
+   */
+  mfa: process.env.EXPO_PUBLIC_MFA === "true",
   turnstileBaseUrl: process.env.EXPO_PUBLIC_TURNSTILE_BASE_URL?.trim() || "https://localhost",
 };
 

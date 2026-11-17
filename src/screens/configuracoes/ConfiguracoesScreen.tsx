@@ -5,13 +5,14 @@ import { Aviso, Botao, Campo, Carregando, Cartao, Txt } from "../../components/u
 import { escolherImagem, trocarFoto } from "../../services/arquivosService";
 import * as cadastros from "../../services/cadastrosService";
 import type { DadosEstudio } from "../../services/cadastrosService";
+import { env } from "../../config/env";
 import { useApp } from "../../store/AppStore";
 import { spacing } from "../../theme";
 import { mensagemAmigavel } from "../../utils/errors";
 import { emailValido, numeroOuNulo, problemaNaSenha } from "../../utils/validation";
 import { MinhaVerificacao } from "./MinhaVerificacao";
 
-/** Todos: nome, senha e verificação em duas etapas (opcional). ADMIN: também contato e metas do estúdio. */
+/** Todos: nome, senha e, com EXPO_PUBLIC_MFA=true, verificação em duas etapas. ADMIN: também contato e metas do estúdio. */
 export default function ConfiguracoesScreen() {
   const { acesso } = useApp();
   return (
@@ -20,7 +21,7 @@ export default function ConfiguracoesScreen() {
       <MinhaFoto />
       <MeuNome />
       <MinhaSenha />
-      <MinhaVerificacao />
+      {env.mfa ? <MinhaVerificacao /> : null}
       {acesso?.perfil === "ADMIN" && acesso.estudioId ? <MeuEstudio estudioId={acesso.estudioId} /> : null}
     </>
   );

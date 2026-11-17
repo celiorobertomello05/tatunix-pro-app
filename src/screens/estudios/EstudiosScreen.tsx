@@ -14,6 +14,7 @@ import {
 } from "../../components/ui";
 import { PLANOS, diasParaVencer } from "../../domain/acesso";
 import type { EstudioResumo, Periodicidade, Tier } from "../../domain/models";
+import { env } from "../../config/env";
 import * as cadastros from "../../services/cadastrosService";
 import * as contas from "../../services/contasService";
 import { listarEstudios } from "../../services/painelService";
@@ -183,14 +184,16 @@ function DetalhesEstudio({
               void executar(() => contas.resetarSenha(adminId, senha), "Senha do administrador redefinida.").then(() => setSenha(""));
             }}
           />
-          <BotaoConfirmar
-            titulo="Resetar verificação em duas etapas"
-            confirmacao="Use se o admin perdeu o celular. Ele cadastra outro autenticador no próximo login."
-            onConfirm={() => {
-              if (!adminId) return;
-              void executar(() => contas.resetarMfa(adminId), "Autenticador removido; o admin entra só com a senha e pode ativar de novo em Configurações.");
-            }}
-          />
+          {env.mfa ? (
+            <BotaoConfirmar
+              titulo="Resetar verificação em duas etapas"
+              confirmacao="Use se o admin perdeu o celular. Ele volta a entrar só com a senha."
+              onConfirm={() => {
+                if (!adminId) return;
+                void executar(() => contas.resetarMfa(adminId), "Autenticador removido; o admin entra só com a senha e pode ativar de novo em Configurações.");
+              }}
+            />
+          ) : null}
         </>
       ) : null}
       {erro ? <Aviso texto={erro} /> : null}
@@ -273,7 +276,7 @@ function NovoEstudio({ aoCancelar, aoCriar }: { aoCancelar: () => void; aoCriar:
         secureTextEntry
         autoComplete="new-password"
       />
-      <Txt variante="legenda">O administrador pode ativar a verificação em duas etapas (MFA) em Configurações.</Txt>
+      {env.mfa ? <Txt variante="legenda">O administrador pode ativar a verificação em duas etapas (MFA) em Configurações.</Txt> : null}
       {erro ? <Aviso texto={erro} /> : null}
       <Botao titulo="Criar estúdio" onPress={() => void salvar()} carregando={enviando} />
       <Botao titulo="Cancelar" variante="secundario" onPress={aoCancelar} />
