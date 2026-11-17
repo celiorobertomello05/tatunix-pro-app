@@ -41,22 +41,45 @@ Mudanças de status com regra (orçamento, licença) só acontecem por RPC. A ta
 
 ## Código do app
 
-Mesma estrutura do SOS Estudante:
+Organizado **por funcionalidade**, com as camadas da Clean Architecture dentro de cada uma (decisão de 17/11/2026, que substitui as pastas por tipo `screens/`, `services/`, `domain/`…):
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/domain` | modelos e regras puras (sem React nem Supabase), cobertas por `pnpm test` |
-| `src/services` | acesso ao Supabase; telas nunca chamam o Supabase direto |
-| `src/store` | estado da sessão (`useApp`): etapa login → MFA → painel |
-| `src/application` | raiz do app e a moldura da área logada (menu lateral, barra superior) |
-| `src/screens` | uma pasta por área (auth, painel, agenda, clientes…) |
-| `src/components` | `ui` (botão, campo, cartão, indicador…), ícones, anexos, avatar, CAPTCHA |
-| `src/theme` | cores, fontes e medidas, as mesmas da versão web |
-| `src/lib` | cliente Supabase e armazenamento seguro da sessão |
+| `src/app` | composição: `TatunixApp` (etapa login → MFA → painel), `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra lateral e superior) |
+| `src/features/<funcionalidade>/domain` | regras puras em `.ts` (sem React, Expo nem Supabase), cobertas por `pnpm test` |
+| `src/features/<funcionalidade>/services` | acesso ao Supabase em `.ts`; telas e componentes nunca chamam o Supabase direto |
+| `src/features/<funcionalidade>/screens` | uma tela por arquivo (`.tsx`) |
+| `src/features/<funcionalidade>/components` | formulários, fichas e blocos da funcionalidade (`.tsx`) |
+| `src/shared/ui` | botão, campo, cartão, indicador, ícones… (sem regra de negócio) |
+| `src/shared/theme` | cores, fontes e medidas (as mesmas da versão web) e os pontos de quebra |
+| `src/shared/hooks` | `useLarguraTela` (layout responsivo) e `useMensagens` |
+| `src/shared/lib` | cliente Supabase e armazenamento seguro da sessão |
+| `src/shared/domain` | tipos comuns (`models.ts`) e datas no fuso de São Paulo (`datas.ts`) |
+
+Funcionalidades: `acesso` (login, MFA, sessão `useApp`, CAPTCHA), `agenda`, `clientes`, `orcamentos`, `financeiro` (financeiro, caixa, relatórios), `painel`, `cadastros` (estúdios, profissionais, contas), `apoio` (estoque, marketing, avaliações, auditoria), `notificacoes`, `configuracoes` e `arquivos` (anexos e fotos).
+
+### Direção das dependências
+
+```mermaid
+flowchart LR
+  app --> features
+  app --> shared
+  features --> shared
+  subgraph features
+    painel --> financeiro & cadastros
+    agenda <--> clientes
+    configuracoes --> cadastros & arquivos
+    todas[demais telas] --> acesso[acesso: sessão useApp] & arquivos
+  end
+```
+
+- `shared` não importa `features` nem `app`; `features` não importam `app`.
+- Entre funcionalidades vale importar o `domain/` (puro) e a sessão. Serviços e componentes de outra só nos casos do diagrama. `agenda` ↔ `clientes` é intencional: a agenda escolhe o cliente e a ficha do cliente mostra o histórico de sessões; separar exigiria duplicar a consulta.
+- Conferência mecânica (skill clean-architecture): `rg "features/|/app/" src/shared` e `rg "supabase|react|expo" src/features/*/domain` devem voltar vazios.
 
 ### Navegação
 
-A área logada tem uma rota por tela (`src/domain/navegacao.ts`), e o menu muda por perfil:
+A área logada tem uma rota por tela (`src/app/navegacao.ts`), e o menu muda por perfil:
 
 - **Telas largas (≥ 900px):** barra lateral fixa de 240px, como na versão web.
 - **Celular:** a barra lateral vira menu suspenso, aberto pelo botão ☰.

@@ -41,17 +41,26 @@ Android: `pnpm android` (Expo Go ou dev client).
 
 ## Estrutura
 
-Segue o padrão do SOS Estudante (ver [AGENTS.md](AGENTS.md)):
+Organizado por funcionalidade, com as camadas dentro de cada uma (regras completas em [AGENTS.md](AGENTS.md) e [docs/arquitetura.md](docs/arquitetura.md)):
 
-| Pasta | Conteúdo |
-|---|---|
-| `src/domain` | modelos e regras puras |
-| `src/services` | acesso ao Supabase (auth, painel) |
-| `src/store` | estado da aplicação (`useApp`) |
-| `src/screens` | telas |
-| `src/components/ui` | componentes visuais |
-| `src/theme` | cores e medidas |
-| `src/lib` | cliente Supabase e armazenamento seguro da sessão |
+```
+src/
+├── app/            composição: TatunixApp, AreaLogada, navegação e moldura
+├── features/
+│   ├── acesso/         login, MFA, sessão (useApp), CAPTCHA, privacidade
+│   ├── agenda/         sessões do dia e formulário de sessão
+│   ├── clientes/       cadastro, ficha, documentos cifrados e histórico
+│   ├── orcamentos/     envio, revisão e decisão
+│   ├── financeiro/     financeiro, caixa e relatórios
+│   ├── painel/         dashboards (plataforma e estúdio)
+│   ├── cadastros/      estúdios, profissionais e contas
+│   ├── apoio/          estoque, marketing, avaliações e auditoria
+│   ├── notificacoes/   notificações em tempo real
+│   ├── configuracoes/  foto, nome, senha e dados do estúdio
+│   └── arquivos/       anexos e fotos (Storage)
+│       cada uma com domain/ (.ts puro) · services/ (.ts, Supabase) · screens/ e components/ (.tsx)
+└── shared/         ui, theme, hooks, lib, config, utils e domínio comum (models, datas)
+```
 
 ## Verificações
 
