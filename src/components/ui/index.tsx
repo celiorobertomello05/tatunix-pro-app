@@ -5,7 +5,8 @@ import type { ImageSourcePropType, TextInputProps, TextStyle, ViewStyle } from "
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icone } from "../Icone";
 import type { NomeIcone } from "../Icone";
-import { CONTENT_MAX_WIDTH, colors, fonts, radius, spacing, tons } from "../../theme";
+import { useLarguraTela } from "../../hooks/useLarguraTela";
+import { ALVO_TOQUE, CONTENT_MAX_WIDTH, colors, fonts, radius, spacing, tons } from "../../theme";
 import type { Tom } from "../../theme";
 
 /** Componentes visuais básicos. Cores e medidas vêm sempre de src/theme. */
@@ -13,7 +14,7 @@ import type { Tom } from "../../theme";
 /** Papel de parede com a camada escura da versão web (rgba(9,9,11,0.82) por cima). */
 export function Fundo({ imagem, children }: { imagem: ImageSourcePropType; children: ReactNode }) {
   return (
-    <ImageBackground source={imagem} resizeMode="cover" style={styles.tela}>
+    <ImageBackground source={imagem} resizeMode="cover" style={[styles.tela, styles.fundo]}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} />
       {children}
     </ImageBackground>
@@ -105,8 +106,10 @@ export function Campo({ rotulo, ...props }: TextInputProps & { rotulo: string })
   );
 }
 
+/** No celular o cartão tem menos respiro interno, sobrando largura para o conteúdo. */
 export function Cartao({ children, style }: { children: ReactNode; style?: ViewStyle | (ViewStyle | null)[] }) {
-  return <View style={[styles.cartao, style]}>{children}</View>;
+  const { compacto } = useLarguraTela();
+  return <View style={[styles.cartao, compacto ? styles.cartaoCompacto : null, style]}>{children}</View>;
 }
 
 export function Aviso({ texto, tom = "danger" }: { texto: string; tom?: Tom }) {
@@ -183,6 +186,7 @@ export function Opcoes<T extends string>({
   valor: T;
   aoMudar: (v: T) => void;
 }) {
+  const { compacto } = useLarguraTela();
   return (
     <View style={{ gap: spacing.xs }}>
       <Txt variante="rotulo">{rotulo}</Txt>
@@ -195,7 +199,7 @@ export function Opcoes<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected: ativo }}
               onPress={() => aoMudar(o.valor)}
-              style={[styles.opcao, ativo && styles.opcaoAtiva]}
+              style={[styles.opcao, compacto && styles.toqueCompacto, ativo && styles.opcaoAtiva]}
             >
               <Text style={[styles.opcaoTexto, ativo && { color: colors.primary }, o.cor ? { color: o.cor, fontSize: 18 } : null]}>
                 {o.texto}
@@ -238,12 +242,19 @@ export function BotaoConfirmar({
   );
 }
 
+/** Botão secundário compacto; no celular ganha altura mínima de toque (44px). */
 export function BotaoPequeno({ titulo, onPress, tom = "neutral" }: { titulo: string; onPress: () => void; tom?: Tom }) {
+  const { compacto } = useLarguraTela();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.botaoPequeno, { backgroundColor: tons[tom].bg }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        styles.botaoPequeno,
+        compacto && styles.toqueCompacto,
+        { backgroundColor: tons[tom].bg },
+        pressed && { opacity: 0.7 },
+      ]}
     >
       <Text style={[styles.seloTexto, { color: tom === "neutral" ? colors.text : tons[tom].fg }]}>{titulo}</Text>
     </Pressable>
@@ -260,6 +271,8 @@ export function Carregando() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: colors.bg },
+  /** A imagem de fundo tem o tamanho natural (1536px+); sem isto a página rola de lado na web. */
+  fundo: { overflow: "hidden" },
   rolagem: { flexGrow: 1, padding: spacing.lg },
   centralizar: { justifyContent: "center", alignItems: "center" },
   conteudo: { width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg },
@@ -300,6 +313,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.sm,
   },
+  cartaoCompacto: { padding: spacing.lg, borderRadius: radius.md },
   aviso: { borderRadius: radius.sm, padding: spacing.md },
   selo: { alignSelf: "flex-start", borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   seloTexto: { fontSize: 11, fontFamily: fonts.semibold, letterSpacing: 0.4 },
@@ -325,5 +339,6 @@ const styles = StyleSheet.create({
   },
   opcaoAtiva: { borderColor: colors.primaryBorder, backgroundColor: colors.primarySubtle },
   opcaoTexto: { color: colors.text2, fontSize: 13, fontFamily: fonts.medium },
-  botaoPequeno: { borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  botaoPequeno: { borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6, justifyContent: "center" },
+  toqueCompacto: { minHeight: ALVO_TOQUE, paddingHorizontal: spacing.lg, justifyContent: "center" },
 });

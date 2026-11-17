@@ -89,7 +89,7 @@ export default function MfaScreen() {
 
       {erro ? <Aviso texto={erro} /> : null}
       <Botao titulo="CONFIRMAR" onPress={() => void confirmar()} carregando={enviando} desabilitado={!fatorId || codigo.length !== 6} />
-      <Pressable accessibilityRole="button" onPress={() => void sair()} style={{ alignSelf: "center", padding: spacing.xs }}>
+      <Pressable accessibilityRole="button" onPress={() => void sair()} style={{ alignSelf: "center", paddingVertical: spacing.md, paddingHorizontal: spacing.sm }}>
         <Text style={styles.sair}>Sair e entrar com outra conta</Text>
       </Pressable>
       <Text style={styles.ajuda}>Perdeu o celular? Peça ao dono do estúdio (ou ao suporte, se você for o dono) para redefinir a verificação.</Text>

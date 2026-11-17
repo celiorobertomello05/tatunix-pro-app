@@ -9,6 +9,7 @@ import type { EstudioResumo, MeuAcesso, ResumoFinanceiro, SessaoDoDia, StatusOrc
 import { caixaDoMes, comissoesDoMes } from "../../services/financeiroService";
 import type { ComissaoTatuador } from "../../services/financeiroService";
 import * as painel from "../../services/painelService";
+import { useLarguraTela } from "../../hooks/useLarguraTela";
 import { useApp } from "../../store/AppStore";
 import { colors, fonts, spacing } from "../../theme";
 import type { Tom } from "../../theme";
@@ -44,6 +45,7 @@ export default function PainelScreen() {
 // SUPER_ADMIN: estúdios e licenças
 // ---------------------------------------------------------------------------
 function PainelPlataforma() {
+  const { compacto } = useLarguraTela();
   const [estudios, setEstudios] = useState<EstudioResumo[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -76,15 +78,22 @@ function PainelPlataforma() {
           const dias = diasParaVencer(e.dataVencimento, hoje);
           const tom: Tom = !e.ativo || (dias !== null && dias < 0) ? "danger" : dias !== null && dias <= 7 ? "warning" : "success";
           return (
-            <View key={e.id} style={[styles.linha, { flexWrap: "wrap" }]}>
-              <Text style={[styles.celulaForte, { flex: 2, minWidth: 160 }]}>{e.nome}</Text>
-              <View style={{ flex: 1 }}>
+            // No celular a linha vira um bloco: nome em cima e os selos embaixo, quebrando linha.
+            <View key={e.id} style={[styles.linha, compacto ? styles.linhaEmpilhada : null]}>
+              <Text style={[styles.celulaForte, compacto ? null : { flex: 2 }]}>{e.nome}</Text>
+              <View style={compacto ? styles.selosEmpilhados : { flex: 1 }}>
                 <Selo texto={PLANOS[e.tier].nome} tom="info" />
+                {compacto ? <Selo texto={`${e.limiteTatuadores} tatuador(es)`} /> : null}
+                {compacto ? <Selo texto={!e.ativo ? "Bloqueado" : `Vence ${formatarData(e.dataVencimento)}`} tom={tom} /> : null}
               </View>
-              <Text style={[styles.celula, { flex: 1 }]}>{e.limiteTatuadores} tatuador(es)</Text>
-              <View style={{ flex: 1 }}>
-                <Selo texto={!e.ativo ? "Bloqueado" : `Vence ${formatarData(e.dataVencimento)}`} tom={tom} />
-              </View>
+              {compacto ? null : (
+                <>
+                  <Text style={[styles.celula, { flex: 1 }]}>{e.limiteTatuadores} tatuador(es)</Text>
+                  <View style={{ flex: 1 }}>
+                    <Selo texto={!e.ativo ? "Bloqueado" : `Vence ${formatarData(e.dataVencimento)}`} tom={tom} />
+                  </View>
+                </>
+              )}
             </View>
           );
         })}
@@ -242,6 +251,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
+  linhaEmpilhada: { flexDirection: "column", alignItems: "flex-start", gap: spacing.sm },
+  selosEmpilhados: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   cabecalho: { borderTopWidth: 0, paddingVertical: spacing.sm },
   th: { color: colors.text3, fontFamily: fonts.semibold, fontSize: 10.5, letterSpacing: 1 },
   hora: { color: colors.primary, fontFamily: fonts.bold, fontSize: 14 },
