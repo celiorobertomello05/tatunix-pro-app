@@ -5,7 +5,8 @@
  */
 export const colors = {
   bg: "#09090B",
-  sidebar: "#0C0C10",
+  /** Fundo da barra inferior e da folha "Mais". */
+  barra: "#0C0C10",
   surface: "#121217",
   surface2: "#17171F",
   /** Cartões sobre o papel de parede: superfície levemente translúcida. */
@@ -44,11 +45,12 @@ export const fonts = {
 export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 };
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };
 
-/** Largura máxima do conteúdo e da barra lateral (240px, como na versão web). */
+/** Largura máxima do conteúdo. */
 export const CONTENT_MAX_WIDTH = 1200;
-export const SIDEBAR_WIDTH = 240;
-/** A partir desta largura a barra lateral fica fixa; abaixo, vira menu suspenso. */
-export const BREAKPOINT_SIDEBAR = 900;
+/** A partir desta largura a tela é tratada como computador (layout largo). */
+export const BREAKPOINT_LARGO = 900;
+/** Largura mínima de cada botão da barra inferior; define quantos cabem antes de usar o "Mais". */
+export const LARGURA_ABA = 84;
 /** Abaixo desta largura a tela é tratada como celular em pé (layout compacto). */
 export const BREAKPOINT_COMPACTO = 600;
 /** Altura mínima de qualquer área de toque no layout compacto (recomendação de acessibilidade). */

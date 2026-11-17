@@ -7,7 +7,7 @@
 - Textos, comentários e documentação em português.
 
 ## Estrutura (por funcionalidade, camadas dentro de cada uma)
-- `src/app/`: composição. `TatunixApp`, `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra lateral e superior). Só aqui todas as funcionalidades se conhecem.
+- `src/app/`: composição. `TatunixApp`, `AreaLogada`, rotas do menu (`navegacao.ts`) e a moldura (barra superior e barra inferior de navegação). Só aqui todas as funcionalidades se conhecem.
 - `src/features/<funcionalidade>/`: `acesso`, `agenda`, `clientes`, `orcamentos`, `financeiro`, `painel`, `cadastros`, `apoio`, `notificacoes`, `configuracoes`, `arquivos`. Dentro de cada uma:
   - `domain/` (`.ts`): regras puras; não importa React, Supabase nem Expo. Testado direto no Node (`tests/`).
   - `services/` (`.ts`): acesso ao Supabase. Telas e componentes nunca chamam o Supabase direto.

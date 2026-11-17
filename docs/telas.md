@@ -3,10 +3,10 @@
 O visual é o mesmo da versão web (Java):
 - preto `#09090B` com dourado `#D4A548` e a fonte Inter;
 - papéis de parede de tatuagem com camada escura por cima;
-- barra lateral de 240px com o grupo "Gestão", barra superior com o caminho da página, o sino de notificações e "Olá, nome";
+- barra superior com o selo do estúdio, o caminho da página, o sino de notificações e "Olá, nome"; barra inferior com as telas do perfil;
 - cartões de indicador com rótulo em caixa alta e ícone.
 
-No celular, a barra lateral vira menu suspenso (☰).
+No celular, a barra inferior mostra as 4 telas principais e o botão "Mais", que abre as demais (com o grupo "Gestão").
 
 Cada perfil vê só o que é dele: o menu muda conforme o perfil, e o banco confere a permissão em toda consulta.
 

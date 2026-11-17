@@ -64,7 +64,7 @@ Todas as ações seguem esse desenho: **tela → hook → serviço → banco (RL
    - título com `<Txt variante="pagina">`;
    - componentes de `src/shared/ui`;
    - padrão de carga: `buscar` (useCallback, altera o estado só na resposta) + `useEffect(buscar, [buscar])`.
-4. Rota em `src/app/navegacao.ts` (tipo `Rota`, `NOME_ROTA`, seção do perfil), ícone em `moldura/BarraLateral.tsx` (`ICONE_ROTA`) e o `case` em `app/AreaLogada.tsx`. Atualize o teste de menu.
+4. Rota em `src/app/navegacao.ts` (tipo `Rota`, `NOME_ROTA`, seção do perfil), ícone em `moldura/BarraInferior.tsx` (`ICONE_ROTA`), se ela deve ficar entre as 4 principais do celular (`PRINCIPAIS`) e o `case` em `app/AreaLogada.tsx`. Atualize o teste de menu.
 
 ### 3.2 Nova ação que grava dados
 - **Sem regra especial** (ex.: editar item de estoque): `update` direto na tabela. O RLS e os grants por coluna já protegem.
@@ -112,7 +112,7 @@ Checklist (todos obrigatórios):
 - **Fontes Inter:** use `fonts.semibold` e similares, não `fontWeight` (no Android cada peso é uma família).
 - **Responsivo:**
   - `useLarguraTela()` (`src/shared/hooks`): `compacto` abaixo de 600px (celular), `largo` a partir de 900px;
-  - barra lateral fixa a partir de `BREAKPOINT_SIDEBAR` (900px); abaixo, menu suspenso;
+  - navegação na barra inferior: todas as telas quando cabem, senão 4 principais + "Mais" (`abasDoPerfil`);
   - no celular, toque mínimo de 44px (`ALVO_TOQUE`) e cartões com menos respiro (já embutido em `Cartao`, `BotaoPequeno` e `Opcoes`);
   - tabelas escondem colunas secundárias abaixo de 700px ou viram blocos empilhados;
   - linhas com `flexWrap: "wrap"`.
@@ -176,7 +176,7 @@ Testes do banco: cada arquivo de `supabase/tests/` no SQL Editor (não grava nad
 | Quero… | Arquivo |
 |---|---|
 | mudar cor, fonte ou espaçamento | `src/shared/theme/index.ts` |
-| mudar o menu | `src/app/navegacao.ts` + `app/moldura/BarraLateral.tsx` |
+| mudar o menu | `src/app/navegacao.ts` + `app/moldura/BarraInferior.tsx` |
 | mudar as telas de login/MFA | `src/features/acesso/screens/` (a moldura é `components/CartaoAcesso.tsx`) |
 | mudar uma regra de permissão | `supabase/migrations/` (migration nova) + `supabase/tests/` |
 | mudar o fluxo de orçamento | `…_fluxos.sql` (RPCs `orcamento_*`) + `src/features/orcamentos/domain/orcamento.ts` |
