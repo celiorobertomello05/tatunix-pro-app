@@ -7,7 +7,7 @@ test("menu por perfil (mesma ordem e nomes da versão web)", () => {
   assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "auditoria", "configuracoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
     "painel", "agenda", "clientes", "tatuadores",
-    "orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria",
+    "orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes",
     "configuracoes", "notificacoes",
   ]);
   assert.deepEqual(menuDoPerfil("TATUADOR"), [
@@ -19,15 +19,15 @@ test("menu por perfil (mesma ordem e nomes da versão web)", () => {
 });
 
 test("barra inferior: todos os botões quando cabem; senão 4 principais + Mais", () => {
-  // Computador (cabem 15): o ADMIN vê os 13 botões na barra.
+  // Computador (cabem 15): o ADMIN vê os 12 botões na barra.
   const largo = abasDoPerfil("ADMIN", 15);
-  assert.equal(largo.abas.length, 13);
+  assert.equal(largo.abas.length, 12);
   assert.deepEqual(largo.mais, []);
   // Celular (cabem 4): 4 principais e o resto no "Mais", mantendo o grupo Gestão.
   const celular = abasDoPerfil("ADMIN", 4);
   assert.deepEqual(celular.abas, ["painel", "agenda", "clientes", "orcamentos"]);
   assert.deepEqual(celular.mais.flatMap((s) => s.rotas), [
-    "tatuadores", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria", "configuracoes",
+    "tatuadores", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "configuracoes",
   ]);
   assert.equal(celular.mais.find((s) => s.rotas.includes("caixa"))?.titulo, "Gestão");
   // Ninguém some: barra + Mais = menu inteiro, sem repetir.

@@ -50,7 +50,7 @@ const SECOES: Record<Perfil, SecaoMenu[]> = {
     { titulo: null, rotas: ["painel", "agenda", "clientes", "tatuadores"] },
     {
       titulo: "Gestão",
-      rotas: ["orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria"],
+      rotas: ["orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes"], // auditoria: só SUPER_ADMIN (24/11)
     },
     { titulo: null, rotas: ["configuracoes"] },
   ],
