@@ -97,11 +97,31 @@ export function Botao({
   );
 }
 
-export function Campo({ rotulo, ...props }: TextInputProps & { rotulo: string }) {
+/** Campo de texto. Se for senha (secureTextEntry), ganha o botão Mostrar/Ocultar. */
+export function Campo({ rotulo, secureTextEntry, ...props }: TextInputProps & { rotulo: string }) {
+  const [visivel, setVisivel] = useState(false);
   return (
     <View style={{ gap: spacing.xs }}>
       <Txt variante="rotulo">{rotulo}</Txt>
-      <TextInput placeholderTextColor={colors.text3} style={styles.campo} accessibilityLabel={rotulo} {...props} />
+      <View style={styles.campoLinha}>
+        <TextInput
+          placeholderTextColor={colors.text3}
+          style={[styles.campo, styles.campoFlex, secureTextEntry ? styles.campoComBotao : null]}
+          accessibilityLabel={rotulo}
+          secureTextEntry={secureTextEntry && !visivel}
+          {...props}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setVisivel((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={visivel ? "Ocultar senha" : "Mostrar senha"}
+            style={styles.campoBotao}
+          >
+            <Text style={styles.campoBotaoTexto}>{visivel ? "Ocultar" : "Mostrar"}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -294,6 +314,11 @@ const styles = StyleSheet.create({
   botaoPrimario: { backgroundColor: colors.primary },
   botaoSecundario: { backgroundColor: "transparent", borderWidth: 1, borderColor: colors.borderMd },
   botaoTexto: { fontSize: 14, fontFamily: fonts.semibold, letterSpacing: 0.6 },
+  campoLinha: { flexDirection: "row", alignItems: "center" },
+  campoFlex: { flex: 1 },
+  campoComBotao: { paddingRight: 84 },
+  campoBotao: { position: "absolute", right: 0, minHeight: ALVO_TOQUE, minWidth: ALVO_TOQUE, paddingHorizontal: spacing.md, justifyContent: "center" },
+  campoBotaoTexto: { color: colors.primary, fontSize: 13, fontFamily: fonts.regular },
   campo: {
     minHeight: 44,
     borderRadius: radius.sm,
