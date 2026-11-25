@@ -26,6 +26,7 @@ const ICONE_ROTA: Record<Rota, NomeIcone> = {
   avaliacoes: "avaliacoes",
   auditoria: "auditoria",
   estudios: "estudios",
+  assinaturas: "financeiro",
   tatuadores: "tatuadores",
   configuracoes: "configuracoes",
 };

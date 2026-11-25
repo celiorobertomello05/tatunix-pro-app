@@ -4,7 +4,7 @@ import { NOME_ROTA, abasDoPerfil, menuDoPerfil, rotaPermitida, secoesDoPerfil } 
 import { numeroOuNulo, problemaNaSenha } from "../src/shared/utils/validation.ts";
 
 test("menu por perfil (mesma ordem e nomes da versão web)", () => {
-  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "auditoria", "configuracoes"]);
+  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "assinaturas", "auditoria", "configuracoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
     "painel", "agenda", "clientes", "tatuadores",
     "orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria",
@@ -36,8 +36,9 @@ test("barra inferior: todos os botões quando cabem; senão 4 principais + Mais"
     const juntos = [...abas, ...mais.flatMap((s) => s.rotas)];
     assert.deepEqual([...juntos].sort(), secoesDoPerfil(perfil).flatMap((s) => s.rotas).sort());
   }
-  // SUPER_ADMIN tem só 4 telas: cabem no celular sem "Mais".
-  assert.deepEqual(abasDoPerfil("SUPER_ADMIN", 4).mais, []);
+  // SUPER_ADMIN tem 5 telas: no celular a Auditoria vai para o "Mais".
+  assert.deepEqual(abasDoPerfil("SUPER_ADMIN", 4).abas, ["painel", "estudios", "assinaturas", "configuracoes"]);
+  assert.deepEqual(abasDoPerfil("SUPER_ADMIN", 4).mais.flatMap((s) => s.rotas), ["auditoria"]);
 });
 
 test("rota de outro perfil cai no painel", () => {

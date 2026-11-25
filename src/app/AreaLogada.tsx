@@ -7,6 +7,7 @@ import { Carregando, Fundo } from "../shared/ui";
 import { rotaPermitida, temNotificacoes } from "./navegacao";
 import type { Rota } from "./navegacao";
 import AgendaScreen from "../features/agenda/screens/AgendaScreen";
+import AssinaturasScreen from "../features/assinaturas/screens/AssinaturasScreen";
 import AuditoriaScreen from "../features/apoio/screens/AuditoriaScreen";
 import AvaliacoesScreen from "../features/apoio/screens/AvaliacoesScreen";
 import EstoqueScreen from "../features/apoio/screens/EstoqueScreen";
@@ -103,6 +104,8 @@ function Conteudo({ rota }: { rota: Rota }) {
       return <AvaliacoesScreen />;
     case "auditoria":
       return <AuditoriaScreen />;
+    case "assinaturas":
+      return <AssinaturasScreen />;
     case "estudios":
       return <EstudiosScreen />;
     case "tatuadores":
