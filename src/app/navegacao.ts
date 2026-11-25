@@ -61,7 +61,7 @@ const SECOES: Record<Perfil, SecaoMenu[]> = {
 
 /** Telas fora do menu, abertas pelo sino de notificações. */
 const EXTRAS: Record<Perfil, Rota[]> = {
-  SUPER_ADMIN: [],
+  SUPER_ADMIN: ["notificacoes"],
   ADMIN: ["notificacoes"],
   TATUADOR: ["notificacoes"],
 };

@@ -4,7 +4,7 @@ import { NOME_ROTA, abasDoPerfil, menuDoPerfil, rotaPermitida, secoesDoPerfil } 
 import { numeroOuNulo, problemaNaSenha } from "../src/shared/utils/validation.ts";
 
 test("menu por perfil (mesma ordem e nomes da versão web)", () => {
-  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "assinaturas", "auditoria", "configuracoes"]);
+  assert.deepEqual(menuDoPerfil("SUPER_ADMIN"), ["painel", "estudios", "assinaturas", "auditoria", "configuracoes", "notificacoes"]);
   assert.deepEqual(menuDoPerfil("ADMIN"), [
     "painel", "agenda", "clientes", "tatuadores",
     "orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes",

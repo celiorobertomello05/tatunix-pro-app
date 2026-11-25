@@ -11,6 +11,7 @@ import { spacing } from "../../../shared/theme";
 import { mensagemAmigavel } from "../../../shared/utils/errors";
 import { problemaNaSenha } from "../../../shared/utils/validation";
 import { MinhaVerificacao } from "../../acesso/components/MinhaVerificacao";
+import { LogoDoEstudio } from "../components/LogoDoEstudio";
 import { MeuEstudio } from "../components/MeuEstudio";
 
 /**
@@ -27,6 +28,7 @@ export default function ConfiguracoesScreen() {
       <MeuNome />
       <MinhaSenha />
       {env.mfa ? <MinhaVerificacao /> : null}
+      {acesso?.perfil === "ADMIN" && acesso.estudioId ? <LogoDoEstudio estudioId={acesso.estudioId} nome={acesso.estudioNome} /> : null}
       {acesso?.perfil === "ADMIN" && acesso.estudioId ? <MeuEstudio estudioId={acesso.estudioId} /> : null}
     </>
   );
