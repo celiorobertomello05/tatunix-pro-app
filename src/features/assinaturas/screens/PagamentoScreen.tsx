@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { Aviso, Botao, Opcoes, Txt } from "../../../shared/ui";
+import { Aviso, Botao, BotaoPequeno, Opcoes, Txt } from "../../../shared/ui";
 import { colors, spacing } from "../../../shared/theme";
 import { formatarMoeda } from "../../../shared/utils/validation";
 import { mensagemAmigavel } from "../../../shared/utils/errors";
 import { CabecalhoAcesso, CartaoAcesso } from "../../acesso/components/CartaoAcesso";
 import { FormCartao } from "../components/FormCartao";
+import { CodigoQr } from "../../acesso/components/CodigoQr";
 import { finalDoCartao, problemaNoCartao } from "../domain/assinatura";
 import type { AssinaturaCriada, DadosCartao, MetodoPagamento, PlanoVenda } from "../domain/assinatura";
 import { confirmarPix, gerarPix, pagarCartao } from "../services/assinaturaService";
@@ -62,18 +63,22 @@ export default function PagamentoScreen({
   return (
     <CartaoAcesso largura={460}>
       <CabecalhoAcesso titulo="Pagamento da assinatura" texto={`Plano ${plano.nome} (mensal) · ${formatarMoeda(assinatura.valor)}`} />
-      <Aviso tom="warning" texto="Pagamento SIMULADO: nenhum valor é cobrado e o número do cartão não sai do aplicativo." />
+      <Aviso tom="warning" texto="DEMONSTRAÇÃO: o pagamento é simulado. Nenhum valor é cobrado, o QR Code não é real e o número do cartão não sai do aplicativo." />
       <Opcoes rotulo="Forma de pagamento" opcoes={OPCOES} valor={metodo} aoMudar={(m) => { setMetodo(m); setErro(null); }} />
 
       {metodo === "PIX" ? (
         pix ? (
           <View style={{ gap: spacing.sm }}>
+            <Txt variante="rotulo">Escaneie o QR Code no app do seu banco (demonstração):</Txt>
+            <View style={{ alignSelf: "center", padding: spacing.md, backgroundColor: "#FFFFFF", borderRadius: 8 }}>
+              <CodigoQr valor={pix.codigo_pix} tamanhoMaximo={200} />
+            </View>
             <Txt variante="rotulo">Pix copia e cola:</Txt>
             <Text selectable style={{ color: colors.text, fontFamily: "monospace", fontSize: 13 }}>
               {pix.codigo_pix}
             </Text>
             <Botao
-              titulo="SIMULAR PAGAMENTO DO PIX"
+              titulo="SIMULAÇÃO OK · PULAR PASSO"
               carregando={enviando}
               onPress={() => void executar(async () => tratar(await confirmarPix(pix.pagamento_id)))}
             />
@@ -90,11 +95,16 @@ export default function PagamentoScreen({
         )
       ) : (
         <View style={{ gap: spacing.md }}>
+          <BotaoPequeno
+            titulo="Preencher cartão de teste (demonstração)"
+            tom="primary"
+            onPress={() => setCartao({ nome: "CLIENTE DEMONSTRACAO", numero: "4242 4242 4242 4242", validade: "12/30", cvv: "123" })}
+          />
           <FormCartao dados={cartao} aoMudar={setCartao} aoEnviar={pagarComCartao} />
           <Txt variante="legenda">
             Cartão de teste aprovado: 4242 4242 4242 4242. Recusado: 4200 0000 0000 0000. Validade futura e qualquer CVV.
           </Txt>
-          <Botao titulo={`PAGAR ${formatarMoeda(assinatura.valor)}`} carregando={enviando} onPress={pagarComCartao} />
+          <Botao titulo={`SIMULAÇÃO OK · PAGAR ${formatarMoeda(assinatura.valor)}`} carregando={enviando} onPress={pagarComCartao} />
         </View>
       )}
       {erro ? <Aviso texto={erro} /> : null}
