@@ -30,7 +30,9 @@ export type NomeIcone =
   | "casa"
   | "usuarios"
   | "check"
-  | "cartao";
+  | "cartao"
+  | "cadeado"
+  | "cadeadoAberto";
 
 /**
  * Ícone decorativo: o leitor de tela ignora (o texto ao lado já diz o que é).
@@ -54,6 +56,20 @@ type Tracos = { stroke: string; strokeWidth: number; strokeLinecap: "round"; str
 
 function desenho(nome: NomeIcone, p: Tracos) {
   switch (nome) {
+    case "cadeado":
+      return (
+        <>
+          <Rect x={4} y={11} width={16} height={10} rx={2} {...p} />
+          <Path d="M8 11V7a4 4 0 0 1 8 0v4" {...p} />
+        </>
+      );
+    case "cadeadoAberto":
+      return (
+        <>
+          <Rect x={4} y={11} width={16} height={10} rx={2} {...p} />
+          <Path d="M8 11V7a4 4 0 0 1 7.75-1.4" {...p} />
+        </>
+      );
     case "painel":
       return (
         <>

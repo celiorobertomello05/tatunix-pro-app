@@ -118,7 +118,7 @@ export function Campo({ rotulo, secureTextEntry, ...props }: TextInputProps & { 
             accessibilityLabel={visivel ? "Ocultar senha" : "Mostrar senha"}
             style={styles.campoBotao}
           >
-            <Text style={styles.campoBotaoTexto}>{visivel ? "Ocultar" : "Mostrar"}</Text>
+            <Icone nome={visivel ? "cadeadoAberto" : "cadeado"} tamanho={20} cor={colors.primary} />
           </Pressable>
         ) : null}
       </View>
@@ -316,9 +316,8 @@ const styles = StyleSheet.create({
   botaoTexto: { fontSize: 14, fontFamily: fonts.semibold, letterSpacing: 0.6 },
   campoLinha: { flexDirection: "row", alignItems: "center" },
   campoFlex: { flex: 1 },
-  campoComBotao: { paddingRight: 84 },
-  campoBotao: { position: "absolute", right: 0, minHeight: ALVO_TOQUE, minWidth: ALVO_TOQUE, paddingHorizontal: spacing.md, justifyContent: "center" },
-  campoBotaoTexto: { color: colors.primary, fontSize: 13, fontFamily: fonts.regular },
+  campoComBotao: { paddingRight: 52 },
+  campoBotao: { position: "absolute", right: 0, minHeight: ALVO_TOQUE, minWidth: ALVO_TOQUE, alignItems: "center", justifyContent: "center" },
   campo: {
     minHeight: 44,
     borderRadius: radius.sm,
