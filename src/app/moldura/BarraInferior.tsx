@@ -12,7 +12,7 @@ import { NOME_ROTA, abasDoPerfil } from "../navegacao";
 import type { Rota } from "../navegacao";
 
 /** Ícone de cada tela na barra (mesmos desenhos da versão web). */
-const ICONE_ROTA: Record<Rota, NomeIcone> = {
+export const ICONE_ROTA: Record<Rota, NomeIcone> = {
   painel: "painel",
   agenda: "agenda",
   clientes: "clientes",
@@ -26,6 +26,7 @@ const ICONE_ROTA: Record<Rota, NomeIcone> = {
   avaliacoes: "avaliacoes",
   auditoria: "auditoria",
   estudios: "estudios",
+  assinaturas: "financeiro",
   tatuadores: "tatuadores",
   configuracoes: "configuracoes",
 };

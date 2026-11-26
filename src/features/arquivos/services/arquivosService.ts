@@ -138,3 +138,26 @@ export async function trocarFoto(usuarioId: string, estudioId: string | null, fo
   const { error } = await db.from("perfil_usuario").update({ foto_path: caminho }).eq("id", usuarioId);
   if (error) throw error;
 }
+
+// ---------------------------------------------------------------------------
+// Logo do estúdio (só o ADMIN do estúdio grava; o banco confere em pode_gravar_logo)
+// ---------------------------------------------------------------------------
+export async function logoDoEstudio(estudioId: string): Promise<string | null> {
+  const { data, error } = await requireSupabase().from("estudio").select("logo_path").eq("id", estudioId).single();
+  if (error) throw error;
+  return (data.logo_path as string | null) ?? null;
+}
+
+export async function trocarLogo(estudioId: string, logoAtual: string | null, a: ArquivoEscolhido) {
+  const problema = problemaNoArquivo(a, TIPOS_FOTO, LIMITE_FOTO);
+  if (problema) throw new Error(`REGRA: ${problema}`);
+  const db = requireSupabase();
+  const caminho = `${estudioId}/logo.${EXTENSAO[a.tipo]}`;
+  const bytes = await conteudo(a, LIMITE_FOTO);
+  if (logoAtual && logoAtual !== caminho) await db.storage.from("fotos").remove([logoAtual]);
+  const { error: erroUpload } = await db.storage.from("fotos").upload(caminho, bytes, { contentType: a.tipo, upsert: true });
+  if (erroUpload) throw erroUpload;
+  const { error } = await db.from("estudio").update({ logo_path: caminho }).eq("id", estudioId);
+  if (error) throw error;
+  return caminho;
+}

@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BarraInferior } from "./moldura/BarraInferior";
+import { BarraLateral } from "./moldura/BarraLateral";
 import { BarraSuperior } from "./moldura/BarraSuperior";
 import { Carregando, Fundo } from "../shared/ui";
 import { rotaPermitida, temNotificacoes } from "./navegacao";
 import type { Rota } from "./navegacao";
 import AgendaScreen from "../features/agenda/screens/AgendaScreen";
+import AssinaturasScreen from "../features/assinaturas/screens/AssinaturasScreen";
 import AuditoriaScreen from "../features/apoio/screens/AuditoriaScreen";
 import AvaliacoesScreen from "../features/apoio/screens/AvaliacoesScreen";
 import EstoqueScreen from "../features/apoio/screens/EstoqueScreen";
@@ -21,16 +23,20 @@ import NotificacoesScreen from "../features/notificacoes/screens/NotificacoesScr
 import OrcamentosScreen from "../features/orcamentos/screens/OrcamentosScreen";
 import PainelScreen from "../features/painel/screens/PainelScreen";
 import TatuadoresScreen from "../features/cadastros/screens/TatuadoresScreen";
-import { aoMudarNotificacoes, contarNaoLidas } from "../features/notificacoes/services/notificacoesService";
+import {
+  aoMudarNotificacoes,
+  contarNaoLidas,
+} from "../features/notificacoes/services/notificacoesService";
 import { useApp } from "../features/acesso/store/AppStore";
+import { OfertaMfa } from "../features/acesso/components/OfertaMfa";
 import { useLarguraTela } from "../shared/hooks/useLarguraTela";
 import { CONTENT_MAX_WIDTH, spacing } from "../shared/theme";
 
 const FUNDO_APP = require("../../assets/imagens/fundo-app.jpg");
 
 /**
- * Moldura da área logada, no padrão de app: barra superior (logo e sino), o conteúdo no meio e a
- * barra inferior com as telas do perfil. No celular a barra mostra as 4 principais e o botão
+ * Moldura da área logada, no padrão de app: barra superior (logo e sino) e o conteúdo. Na tela larga
+ * (web no computador) o menu fica na barra lateral à esquerda; no celular, na barra inferior. No celular a barra mostra as 4 principais e o botão
  * "Mais" abre o resto. Sair fica em Configurações.
  */
 export default function AreaLogada() {
@@ -62,16 +68,33 @@ export default function AreaLogada() {
           compacto={!largo}
           aoAbrirNotificacoes={() => setRota("notificacoes")}
         />
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{ padding: largo ? spacing.xxl : spacing.lg }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={{ width: "100%", maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center", gap: spacing.lg }}>
+        <View style={{ flex: 1, flexDirection: "row" }}>
+          {largo ? (
+            <BarraLateral acesso={acesso} atual={atual} aoAbrir={setRota} />
+          ) : null}
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              padding: largo ? spacing.xxl : spacing.lg,
+            }}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View
+              style={{
+                width: "100%",
+                maxWidth: CONTENT_MAX_WIDTH,
+                alignSelf: "center",
+                gap: spacing.lg,
+              }}
+            >
+              <OfertaMfa aoAtivar={() => setRota("configuracoes")} />
             <Conteudo rota={atual} />
-          </View>
-        </ScrollView>
-        <BarraInferior acesso={acesso} atual={atual} aoAbrir={setRota} />
+            </View>
+          </ScrollView>
+        </View>
+        {largo ? null : (
+          <BarraInferior acesso={acesso} atual={atual} aoAbrir={setRota} />
+        )}
       </SafeAreaView>
     </Fundo>
   );
@@ -103,6 +126,8 @@ function Conteudo({ rota }: { rota: Rota }) {
       return <AvaliacoesScreen />;
     case "auditoria":
       return <AuditoriaScreen />;
+    case "assinaturas":
+      return <AssinaturasScreen />;
     case "estudios":
       return <EstudiosScreen />;
     case "tatuadores":

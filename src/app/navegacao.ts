@@ -15,6 +15,7 @@ export type Rota =
   | "avaliacoes"
   | "auditoria"
   | "estudios"
+  | "assinaturas"
   | "tatuadores"
   | "configuracoes";
 
@@ -33,6 +34,7 @@ export const NOME_ROTA: Record<Rota, string> = {
   avaliacoes: "Avaliações",
   auditoria: "Auditoria",
   estudios: "Estúdios",
+  assinaturas: "Assinaturas",
   tatuadores: "Profissional",
   configuracoes: "Configurações",
 };
@@ -45,12 +47,12 @@ export interface SecaoMenu {
 
 /** Menu lateral por perfil, na ordem da versão web. */
 const SECOES: Record<Perfil, SecaoMenu[]> = {
-  SUPER_ADMIN: [{ titulo: null, rotas: ["painel", "estudios", "auditoria", "configuracoes"] }],
+  SUPER_ADMIN: [{ titulo: null, rotas: ["painel", "estudios", "assinaturas", "auditoria", "configuracoes"] }],
   ADMIN: [
     { titulo: null, rotas: ["painel", "agenda", "clientes", "tatuadores"] },
     {
       titulo: "Gestão",
-      rotas: ["orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes", "auditoria"],
+      rotas: ["orcamentos", "financeiro", "caixa", "relatorios", "estoque", "marketing", "avaliacoes"], // auditoria: só SUPER_ADMIN (24/11)
     },
     { titulo: null, rotas: ["configuracoes"] },
   ],
@@ -59,14 +61,14 @@ const SECOES: Record<Perfil, SecaoMenu[]> = {
 
 /** Telas fora do menu, abertas pelo sino de notificações. */
 const EXTRAS: Record<Perfil, Rota[]> = {
-  SUPER_ADMIN: [],
+  SUPER_ADMIN: ["notificacoes"],
   ADMIN: ["notificacoes"],
   TATUADOR: ["notificacoes"],
 };
 
 /** Telas que ficam direto na barra inferior quando nem todas cabem; o resto vai para "Mais". */
 const PRINCIPAIS: Record<Perfil, Rota[]> = {
-  SUPER_ADMIN: ["painel", "estudios", "auditoria", "configuracoes"],
+  SUPER_ADMIN: ["painel", "estudios", "assinaturas", "configuracoes"],
   ADMIN: ["painel", "agenda", "clientes", "orcamentos"],
   TATUADOR: ["painel", "agenda", "clientes", "orcamentos"],
 };

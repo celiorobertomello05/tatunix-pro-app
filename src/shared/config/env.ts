@@ -17,10 +17,10 @@ export const env = {
   googleLogin: process.env.EXPO_PUBLIC_GOOGLE_LOGIN === "true",
   /**
    * Opções de verificação em duas etapas (ativar em Configurações, resetar autenticador).
-   * Desligado = ninguém vê nada de autenticador (versão de teste). O banco continua
+   * Ligado por padrão; EXPO_PUBLIC_MFA=false esconde tudo de autenticador (versão de teste). O banco continua
    * exigindo o código de quem já tiver um autenticador cadastrado.
    */
-  mfa: process.env.EXPO_PUBLIC_MFA === "true",
+  mfa: process.env.EXPO_PUBLIC_MFA !== "false",
   turnstileBaseUrl: process.env.EXPO_PUBLIC_TURNSTILE_BASE_URL?.trim() || "https://localhost",
 };
 

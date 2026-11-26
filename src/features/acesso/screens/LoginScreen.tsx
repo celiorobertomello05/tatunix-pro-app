@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 import { Captcha, captchaAtivo } from "../components/Captcha";
 import { Aviso, Botao, Campo, Txt } from "../../../shared/ui";
 import { authDisponivel } from "../services/authService";
@@ -10,6 +10,8 @@ import { emailValido } from "../../../shared/utils/validation";
 import { env } from "../../../shared/config/env";
 import { CartaoAcesso } from "../components/CartaoAcesso";
 import PrivacidadeScreen from "./PrivacidadeScreen";
+import AssinaturaFluxo from "../../assinaturas/screens/AssinaturaFluxo";
+import { SUPORTE } from "../../assinaturas/domain/assinatura";
 
 /** Login com o mesmo visual da versão web: papel de parede de tatuagem e cartão central. */
 export default function LoginScreen() {
@@ -22,6 +24,8 @@ export default function LoginScreen() {
   // O token do CAPTCHA vale uma vez: após cada tentativa o widget é recriado.
   const [tentativa, setTentativa] = useState(0);
   const [privacidade, setPrivacidade] = useState(false);
+  const [assinar, setAssinar] = useState(false);
+  const [suporte, setSuporte] = useState(false);
   const aoMudarToken = useCallback((t: string | null) => setCaptcha(t), []);
 
   async function enviar() {
@@ -60,6 +64,7 @@ export default function LoginScreen() {
     }
   }
 
+  if (assinar) return <AssinaturaFluxo aoSair={() => setAssinar(false)} />;
   if (privacidade) return <PrivacidadeScreen aoVoltar={() => setPrivacidade(false)} />;
 
   return (
@@ -92,6 +97,19 @@ export default function LoginScreen() {
         <Botao titulo="ENTRAR" onPress={() => void enviar()} carregando={enviando} />
         {env.googleLogin ? (
           <Botao titulo="Entrar com Google" variante="secundario" onPress={() => void google()} desabilitado={enviando} />
+        ) : null}
+        <Botao titulo="Conheça os planos · Cadastre-se" variante="secundario" onPress={() => setAssinar(true)} desabilitado={enviando} />
+        <Pressable accessibilityRole="button" onPress={() => setSuporte((v) => !v)} style={{ alignSelf: "center", paddingVertical: spacing.sm, paddingHorizontal: spacing.sm }}>
+          <Txt variante="legenda" cor={colors.primary}>
+            Suporte para você
+          </Txt>
+        </Pressable>
+        {suporte ? (
+          <View style={{ gap: 4, alignItems: "center" }}>
+            <Txt variante="legenda" cor={colors.text2}>E-mail: {SUPORTE.email}</Txt>
+            <Txt variante="legenda" cor={colors.text2}>WhatsApp: {SUPORTE.whatsapp}</Txt>
+            <Txt variante="legenda" cor={colors.text3}>{SUPORTE.horario}</Txt>
+          </View>
         ) : null}
         <Pressable accessibilityRole="link" onPress={() => setPrivacidade(true)} style={{ alignSelf: "center", paddingVertical: spacing.md, paddingHorizontal: spacing.sm }}>
           <Txt variante="legenda" cor={colors.text2}>
