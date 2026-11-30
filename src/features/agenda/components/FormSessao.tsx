@@ -8,6 +8,7 @@ import type { Sessao } from "../services/agendaService";
 import { buscarClientes } from "../../clientes/services/clientesService";
 import type { Cliente } from "../../clientes/services/clientesService";
 import { colors, spacing } from "../../../shared/theme";
+import { useLarguraTela } from "../../../shared/hooks/useLarguraTela";
 import { mensagemAmigavel } from "../../../shared/utils/errors";
 import { numeroOuNulo } from "../../../shared/utils/validation";
 
@@ -22,6 +23,7 @@ export function FormSessao({
   admin: boolean;
   aoVoltar: (mensagem?: string, data?: string) => void;
 }) {
+  const { compacto } = useLarguraTela();
   const inicio = sessao ? partesSP(sessao.inicio) : null;
   const fim = sessao ? partesSP(sessao.fim) : null;
   const [tatuadores, setTatuadores] = useState<{ id: string; nome: string; cor: string | null }[] | null>(null);
@@ -138,11 +140,11 @@ export function FormSessao({
 
         <Campo rotulo="Data (AAAA-MM-DD)" value={data} onChangeText={setData} keyboardType="numbers-and-punctuation" />
         {dataValida(data) ? <Txt variante="legenda">{dataCurta(data)}</Txt> : null}
-        <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <View style={{ flex: 1 }}>
+        <View style={[{ flexDirection: "row", gap: spacing.md }, compacto ? { flexDirection: "column" } : null]}>
+          <View style={compacto ? { width: "100%" } : { flex: 1 }}>
             <Campo rotulo="Início (HH:MM)" value={horaInicio} onChangeText={setHoraInicio} keyboardType="numbers-and-punctuation" />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={compacto ? { width: "100%" } : { flex: 1 }}>
             <Campo rotulo="Fim (HH:MM)" value={horaFim} onChangeText={setHoraFim} keyboardType="numbers-and-punctuation" />
           </View>
         </View>

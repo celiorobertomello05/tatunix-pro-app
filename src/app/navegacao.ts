@@ -47,7 +47,12 @@ export interface SecaoMenu {
 
 /** Menu lateral por perfil, na ordem da versão web. */
 const SECOES: Record<Perfil, SecaoMenu[]> = {
-  SUPER_ADMIN: [{ titulo: null, rotas: ["painel", "estudios", "assinaturas", "auditoria", "configuracoes"] }],
+  SUPER_ADMIN: [
+    { titulo: null, rotas: ["painel"] },
+    { titulo: "Plataforma", rotas: ["estudios", "assinaturas"] },
+    { titulo: "Segurança", rotas: ["auditoria"] },
+    { titulo: null, rotas: ["configuracoes"] },
+  ],
   ADMIN: [
     { titulo: null, rotas: ["painel", "agenda", "clientes", "tatuadores"] },
     {

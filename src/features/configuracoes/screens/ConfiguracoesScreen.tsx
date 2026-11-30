@@ -61,9 +61,9 @@ function MeuPerfil() {
 
   return (
     <Cartao style={{ gap: spacing.md }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg, flexWrap: "wrap" }}>
         <Avatar nome={acesso?.nome ?? null} fotoPath={acesso?.fotoPath ?? null} tamanho={72} />
-        <View style={{ flex: 1, gap: spacing.xs }}>
+        <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
           <Txt variante="subtitulo">{acesso?.nome ?? ""}</Txt>
           <Txt variante="legenda">
             {acesso?.perfil ? NOME_PERFIL[acesso.perfil] : ""} · {acesso?.estudioNome ?? "Tatunix Pro"}

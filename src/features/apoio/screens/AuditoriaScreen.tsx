@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { Aviso, BotaoPequeno, Carregando, Cartao, Selo, Txt } from "../../../shared/ui";
+import { Aviso, BotaoPequeno, Carregando, Cartao, Indicador, Opcoes, Selo, Txt } from "../../../shared/ui";
 import * as apoio from "../services/apoioService";
 import type { AlertaSeguranca, RegistroAuditoria } from "../services/apoioService";
 import { useApp } from "../../acesso/store/AppStore";
@@ -30,15 +30,26 @@ const TOM_ACAO: Record<string, Tom> = {
   RESETAR_MFA: "warning",
 };
 
+type FiltroAuditoria = "todos" | "alteracoes" | "sensivel";
+
 /** Log de auditoria: SUPER_ADMIN vê tudo; ADMIN, o do próprio estúdio. Só nomes de campos, nunca valores. */
 export default function AuditoriaScreen() {
   const { acesso } = useApp();
   const [lista, setLista] = useState<RegistroAuditoria[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState<FiltroAuditoria>("todos");
 
   useEffect(() => {
     apoio.logAuditoria().then(setLista, (e) => setErro(mensagemAmigavel(e)));
   }, []);
+
+  const registros = (lista ?? []).filter((l) => {
+    if (filtro === "alteracoes") return l.acao === "INSERT" || l.acao === "UPDATE" || l.acao === "DELETE";
+    if (filtro === "sensivel") return Boolean(TOM_ACAO[l.acao]);
+    return true;
+  });
+  const acoesSensiveis = (lista ?? []).filter((l) => Boolean(TOM_ACAO[l.acao])).length;
+  const usuariosEnvolvidos = new Set((lista ?? []).map((l) => l.usuarioNome).filter(Boolean)).size;
 
   return (
     <>
@@ -47,12 +58,30 @@ export default function AuditoriaScreen() {
         {acesso?.perfil === "SUPER_ADMIN" ? "Todas as ações sensíveis da plataforma." : "Ações sensíveis no seu estúdio."} Últimos 200
         registros; mostra só os nomes dos campos alterados, nunca os valores.
       </Txt>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
+        <Indicador titulo="Registros" valor={lista ? String(lista.length) : "—"} detalhe="últimos 200" icone="auditoria" destaque />
+        <Indicador titulo="Ações sensíveis" valor={lista ? String(acoesSensiveis) : "—"} detalhe="exigem atenção" icone="cadeado" />
+        <Indicador titulo="Usuários" valor={lista ? String(usuariosEnvolvidos) : "—"} detalhe="envolvidos nos logs" icone="clientes" />
+      </View>
+      <Cartao>
+        <Opcoes
+          rotulo="Filtrar registros"
+          valor={filtro}
+          aoMudar={setFiltro}
+          opcoes={[
+            { valor: "todos", texto: "Todos" },
+            { valor: "alteracoes", texto: "Alterações" },
+            { valor: "sensivel", texto: "Ações sensíveis" },
+          ]}
+        />
+      </Cartao>
       {acesso?.perfil === "SUPER_ADMIN" ? <Alertas /> : null}
       {erro ? <Aviso texto={erro} /> : null}
       {!lista && !erro ? <Carregando /> : null}
       <Cartao>
-        {lista && lista.length === 0 ? <Txt>Nenhum registro.</Txt> : null}
-        {(lista ?? []).map((l) => (
+        <Txt variante="subtitulo">Registro de atividades</Txt>
+        {lista && registros.length === 0 ? <Txt>Nenhum registro para este filtro.</Txt> : null}
+        {registros.map((l) => (
           <View key={l.id} style={{ gap: 2, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border }}>
             <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", alignItems: "center" }}>
               <Selo texto={NOME_ACAO[l.acao] ?? l.acao} tom={TOM_ACAO[l.acao] ?? "neutral"} />

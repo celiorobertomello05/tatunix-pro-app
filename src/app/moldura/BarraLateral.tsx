@@ -5,14 +5,13 @@ import type { MeuAcesso } from "../../shared/domain/models";
 import { ALVO_TOQUE, colors, fonts, radius, spacing } from "../../shared/theme";
 import { Avatar } from "../../features/arquivos/components/Avatar";
 import { Icone } from "../../shared/ui/Icone";
-import { LogoEstudio } from "../../features/arquivos/components/LogoEstudio";
 import { useApp } from "../../features/acesso/store/AppStore";
 import { ICONE_ROTA } from "./BarraInferior";
 
 const LARGURA_LATERAL = 240;
 
 /**
- * Barra lateral de 240px da versão web (tela larga): estúdio, menu por perfil (com o grupo "Gestão") e usuário no rodapé.
+ * Barra lateral de 240px da versão web (tela larga): menu por perfil (com o grupo "Gestão") e usuário no rodapé.
  * Com `aoFechar` ela está dentro do menu suspenso do celular: itens mais altos, para o dedo.
  */
 export function BarraLateral({
@@ -31,33 +30,6 @@ export function BarraLateral({
   const toque = aoFechar ? styles.itemToque : null;
   return (
     <View style={styles.lateral}>
-      {/* Logo e nome do estúdio (o ADMIN troca o logo em Configurações). A marca Tatunix já está na barra superior. */}
-      {acesso.estudioId ? (
-        <View style={styles.logo}>
-          <LogoEstudio
-            estudioId={acesso.estudioId}
-            nome={acesso.estudioNome}
-            tamanho={36}
-            versao={acesso}
-          />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.logoNome} numberOfLines={2}>
-              {(acesso.estudioNome ?? "").toUpperCase()}
-            </Text>
-          </View>
-          {aoFechar ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Fechar menu"
-              onPress={aoFechar}
-              style={styles.fechar}
-            >
-              <Icone nome="fechar" tamanho={18} cor={colors.text2} />
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-
       <ScrollView contentContainerStyle={{ padding: spacing.sm, gap: 1 }}>
         {secoesDoPerfil(perfil).map((secao, i) => (
           <View key={i} style={{ gap: 1 }}>
@@ -137,21 +109,6 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: colors.border,
   },
-  logo: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: spacing.lg,
-    minHeight: 64,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  logoNome: {
-    color: colors.text,
-    fontFamily: fonts.bold,
-    fontSize: 12.5,
-    letterSpacing: 1,
-  },
   separador: {
     paddingTop: 14,
     paddingBottom: 5,
@@ -172,13 +129,6 @@ const styles = StyleSheet.create({
     borderLeftColor: "transparent",
   },
   itemToque: { minHeight: ALVO_TOQUE },
-  fechar: {
-    width: ALVO_TOQUE,
-    height: ALVO_TOQUE,
-    marginRight: -spacing.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   itemAtivo: {
     backgroundColor: colors.primarySubtle,
     borderLeftColor: colors.primary,

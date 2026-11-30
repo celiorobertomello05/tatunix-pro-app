@@ -98,8 +98,8 @@ export default function RelatoriosScreen() {
             {(Object.keys(NOME_STATUS_AGENDA) as StatusAgendamento[])
               .filter((s) => rel.porStatus[s])
               .map((s) => (
-                <View key={s} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Txt>{NOME_STATUS_AGENDA[s]}</Txt>
+                <View key={s} style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm, flexWrap: "wrap" }}>
+                  <Txt style={{ flexShrink: 1 }}>{NOME_STATUS_AGENDA[s]}</Txt>
                   <Txt cor={colors.text}>{rel.porStatus[s]}</Txt>
                 </View>
               ))}
@@ -109,11 +109,11 @@ export default function RelatoriosScreen() {
             {rel.rankingTatuadores.length === 0 ? <Txt>Sem sessões concluídas.</Txt> : null}
             {rel.rankingTatuadores.map((t, i) => (
               <View key={`${t.nome}-${i}`} style={{ gap: spacing.xs }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm }}>
-                  <Txt cor={colors.text}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm, flexWrap: "wrap" }}>
+                  <Txt cor={colors.text} style={{ flexShrink: 1 }}>
                     {i + 1}. {t.nome}
                   </Txt>
-                  <Txt variante="legenda">
+                  <Txt variante="legenda" style={{ flexShrink: 1 }}>
                     {formatarMoeda(t.faturamento)} · {t.sessoes} sessão(ões)
                   </Txt>
                 </View>
@@ -134,11 +134,11 @@ export default function RelatoriosScreen() {
             <Txt variante="subtitulo">Clientes que mais geraram receita</Txt>
             {rel.topClientes.length === 0 ? <Txt>Sem sessões concluídas.</Txt> : null}
             {rel.topClientes.map((c, i) => (
-              <View key={`${c.nome}-${i}`} style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm }}>
-                <Txt>
+              <View key={`${c.nome}-${i}`} style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm, flexWrap: "wrap" }}>
+                <Txt style={{ flexShrink: 1 }}>
                   {i + 1}. {c.nome}
                 </Txt>
-                <Txt variante="legenda">
+                <Txt variante="legenda" style={{ flexShrink: 1 }}>
                   {formatarMoeda(c.valor)} · {c.sessoes}
                 </Txt>
               </View>
