@@ -1,4 +1,4 @@
-import { dataValida, horaValida } from "../../../shared/domain/datas.ts";
+import { dataValida, horaValida } from "../../../shared/domain/datas";
 import type { StatusAgendamento } from "../../../shared/domain/models";
 
 /** Problema no horário informado, ou nulo (o banco também confere fim > início e conflito). */
